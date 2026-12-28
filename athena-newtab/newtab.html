@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Guia — Athena Estudo</title>
+  <link rel="stylesheet" href="styles/newtab.css">
+</head>
+<body data-backdrop="library" data-tile-size="normal">
+  <div class="wallpaper-layer" id="wallpaperLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-pill" title="Athena Estudo — Filosofia & Produtividade">
+          <span class="brand-mark">Φ</span>
+          <span>Athena Estudo</span>
+        </div>
+        <button type="button" class="pill-btn" id="focusToggleBtn" aria-pressed="false" title="Ocultar elementos extras para máxima concentração">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Modo Foco</span>
+        </button>
+        <button type="button" class="pill-btn" id="workspacesToggleBtn" title="Mesas de Trabalho: abrir ou salvar conjuntos de abas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="18" x2="12" y2="21"></line>
+          </svg>
+          <span>Mesas</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="pomo-pill" id="pomoPill" aria-label="Timer de Estudo Pomodoro">
+          <span class="pomo-dot" aria-hidden="true"></span>
+          <span class="pomo-time" id="pomoTime">25:00</span>
+          <span class="badge-count is-empty" id="pomoCountBadge" title="Blocos de foco concluídos hoje">0</span>
+          <button type="button" class="pomo-mini-btn" id="pomoToggleBtn" title="Iniciar ou pausar timer">Iniciar</button>
+          <button type="button" class="pomo-mini-btn" id="pomoModeBtn" title="Alternar duração: 25m Foco / 50m Leitura / 5m Pausa">25m</button>
+          <button type="button" class="pomo-mini-btn" id="pomoResetBtn" title="Reiniciar timer">↺</button>
+        </div>
+
+        <button type="button" class="pill-btn" id="paletteToggleBtn" title="Paleta Rápida (Alt+K): saltar para Bíblia, Léxicos, Dicionários ou Urráburu">
+          <span>⌘ Ir</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="workbenchToggleBtn" title="Oficina: Grego Politônico, Tabela-Verdade, Matemática e Dev">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+          <span>Oficina</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="notesToggleBtn" title="Abrir Caderno Rápido e Leituras">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          <span>Caderno</span>
+          <span class="badge-count is-empty" id="todoBadgeCount">0</span>
+        </button>
+
+        <button type="button" class="pill-btn" id="settingsToggleBtn" title="Personalizar aparência e backup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Personalizar</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="hero-header" id="heroHeader">
+        <div id="clockBlock">
+          <div class="clock-time" id="clockTime">--:--</div>
+          <div class="clock-date" id="clockDate">carregando data...</div>
+        </div>
+        <button type="button" class="epigraph-btn" id="epigraphBtn" title="Clique para ver outra epígrafe filosófica">
+          <span id="epigraphText"></span>
+          <span class="epigraph-author" id="epigraphAuthor"></span>
+        </button>
+      </section>
+
+      <section class="search-wrapper" aria-label="Busca rápida">
+        <div class="search-box" id="searchForm" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            class="search-input"
+            id="searchInput"
+            autocomplete="off"
+            aria-autocomplete="none"
+            spellcheck="false"
+            placeholder="Pesquisar no Google ou colar URL... (atalho: /)"
+            aria-label="Pesquisar ou inserir URL"
+          >
+          <button type="button" class="search-submit" id="searchSubmitBtn">Buscar</button>
+        </div>
+        <div class="engine-bar" id="engineBar" role="group" aria-label="Motor de busca"></div>
+      </section>
+
+      <section class="shortcuts-section" aria-label="Atalhos de estudo">
+        <div class="group-tabs-bar" id="groupTabsBar"></div>
+        <div class="shortcuts-grid" id="shortcutsGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Slide-over Study Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="study-drawer" id="notesDrawer" aria-label="Caderno de Estudos e Leituras" aria-hidden="true" inert>
+    <div class="drawer-header">
+      <h2 class="drawer-title">Caderno & Leituras</h2>
+      <button type="button" class="icon-close-btn" id="closeDrawerBtn" aria-label="Fechar caderno">×</button>
+    </div>
+
+    <div class="drawer-block">
+      <span class="section-label">Leituras e tarefas de hoje</span>
+      <form class="todo-form" id="todoForm">
+        <input type="text" class="field-input" id="todoInput" placeholder="Ex.: Ler Kant — Crítica da Razão Pura..." maxlength="140">
+        <button type="submit" class="btn btn-primary">+</button>
+      </form>
+      <ul class="todo-list" id="todoList"></ul>
+    </div>
+
+    <div class="drawer-block">
+      <span class="section-label">Notas, citações & fichamento</span>
+      <div class="template-chips">
+        <button type="button" class="mini-chip" data-note-tpl="disputatio">+ Disputatio</button>
+        <button type="button" class="mini-chip" data-note-tpl="argumento">+ Argumento</button>
+        <button type="button" class="mini-chip" data-note-tpl="algoritmo">+ Algoritmo</button>
+      </div>
+      <textarea
+        class="field-textarea"
+        id="notesTextarea"
+        placeholder="Anote citações, páginas, argumentos ou links de leitura. Tudo fica salvo localmente no seu Chrome..."
+      ></textarea>
+      <div class="drawer-actions-row">
+        <button type="button" class="btn" id="copyNotesBtn">Copiar notas</button>
+        <button type="button" class="btn" id="exportNotesBtn">Baixar .md</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shortcut Add/Edit Modal -->
+  <div class="modal-backdrop is-hidden" id="shortcutModal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="shortcutModalTitle">Novo atalho</h2>
+        <button type="button" class="icon-close-btn" id="closeShortcutModalBtn" aria-label="Fechar">×</button>
+      </div>
+      <form class="form-grid" id="shortcutForm">
+        <div class="field-group">
+          <label class="field-label" for="shortcutTitleInput">Nome</label>
+          <input type="text" class="field-input" id="shortcutTitleInput" required maxlength="32" placeholder="Ex.: Stanford SEP">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="shortcutUrlInput">Endereço (URL)</label>
+          <input type="text" class="field-input" id="shortcutUrlInput" required placeholder="https://plato.stanford.edu/">
+        </div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label class="field-label" for="shortcutGroupSelect">Categoria</label>
+            <select class="field-select" id="shortcutGroupSelect"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="shortcutBadgeInput">Símbolo / Sigla (até 2)</label>
+            <input type="text" class="field-input" id="shortcutBadgeInput" maxlength="2" placeholder="Φ">
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Cor do realce</span>
+          <div class="swatch-row" id="swatchRow"></div>
+        </div>
+        <div class="modal-footer">
+          <div class="drawer-actions-row" id="shortcutEditActions">
+            <button type="button" class="btn" id="moveLeftBtn" title="Mover para esquerda">←</button>
+            <button type="button" class="btn" id="moveRightBtn" title="Mover para direita">→</button>
+            <button type="button" class="btn btn-danger" id="deleteShortcutBtn">Remover</button>
+          </div>
+          <div class="modal-footer-right">
+            <button type="button" class="btn" id="cancelShortcutBtn">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Group Modal -->
+  <div class="modal-backdrop is-hidden" id="groupModal" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="groupModalTitle">Nova categoria</h2>
+        <button type="button" class="icon-close-btn" id="closeGroupModalBtn" aria-label="Fechar">×</button>
+      </div>
+      <form class="form-grid" id="groupForm">
+        <div class="field-group">
+          <label class="field-label" for="groupNameInput">Nome da categoria</label>
+          <input type="text" class="field-input" id="groupNameInput" required maxlength="24" placeholder="Ex.: Latim & Grego">
+        </div>
+        <div class="modal-footer">
+          <div class="modal-footer-right">
+            <button type="button" class="btn" id="cancelGroupBtn">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Criar categoria</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Personalization / Settings Modal -->
+  <div class="modal-backdrop is-hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">Personalizar Nova Guia</h2>
+        <button type="button" class="icon-close-btn" id="closeSettingsModalBtn" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="field-group">
+        <span class="section-label">Fundo escuro</span>
+        <div class="preset-grid" id="backdropPresets">
+          <button type="button" class="preset-btn" data-backdrop="library">Biblioteca Noturna</button>
+          <button type="button" class="preset-btn" data-backdrop="obsidian">Obsidiana Pura</button>
+          <button type="button" class="preset-btn" data-backdrop="stoic">Céu Estoico</button>
+          <button type="button" class="preset-btn" data-backdrop="editorial">Grade Editorial</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="wallpaperUrlInput">Papel de parede personalizado (URL ou imagem local)</label>
+        <div class="todo-form">
+          <input type="text" class="field-input" id="wallpaperUrlInput" placeholder="Cole uma URL de imagem (https://...)">
+          <button type="button" class="btn btn-primary" id="applyWallpaperUrlBtn">Aplicar</button>
+          <button type="button" class="btn" id="clearWallpaperBtn">Limpar</button>
+        </div>
+        <input type="file" id="wallpaperFileInput" accept="image/*" class="field-input">
+      </div>
+
+      <div class="field-group">
+        <span class="section-label">Ícones dos atalhos</span>
+        <div class="preset-grid" id="iconStylePresets">
+          <button type="button" class="preset-btn" data-icon-style="favicon">Ícones reais dos sites</button>
+          <button type="button" class="preset-btn" data-icon-style="monogram">Monogramas minimalistas</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="section-label">Tamanho dos ícones</span>
+        <div class="preset-grid" id="tileSizePresets">
+          <button type="button" class="preset-btn" data-tile-size="compact">Compacto</button>
+          <button type="button" class="preset-btn" data-tile-size="normal">Padrão Monknow</button>
+          <button type="button" class="preset-btn" data-tile-size="large">Amplo</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="section-label">Elementos na tela</span>
+        <div class="toggle-list">
+          <label class="toggle-row">
+            <span>Mostrar relógio e data</span>
+            <input type="checkbox" id="toggleClock">
+          </label>
+          <label class="toggle-row">
+            <span>Mostrar epígrafe filosófica</span>
+            <input type="checkbox" id="toggleEpigraph">
+          </label>
+          <label class="toggle-row">
+            <span>Mostrar timer Pomodoro</span>
+            <input type="checkbox" id="togglePomodoro">
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="section-label">Auto-Escuro e Bloqueio Suave no Pomodoro</span>
+        <label class="toggle-row">
+          <span>Bloqueio suave de distrações durante o Pomodoro</span>
+          <input type="checkbox" id="toggleFocusBlock">
+        </label>
+        <div class="todo-form">
+          <input type="text" class="field-input" id="focusDomainInput" placeholder="Adicionar domínio (ex.: x.com)">
+          <button type="button" class="btn" id="addFocusDomainBtn">+</button>
+        </div>
+        <div class="domain-chips" id="focusDomainsList"></div>
+        <span class="field-label" style="margin-top:4px;">Sites com Auto-Escuro ativo:</span>
+        <div class="domain-chips" id="autoDarkDomainsList"></div>
+      </div>
+
+      <div class="field-group">
+        <span class="section-label">Privacidade &amp; Histórico de Busca</span>
+        <label class="toggle-row">
+          <span>Não salvar pesquisas no histórico do Chrome (barra de URL)</span>
+          <input type="checkbox" id="toggleStripSearchHistory">
+        </label>
+        <div class="drawer-actions-row">
+          <button type="button" class="btn" id="purgeOldSearchesBtn">Limpar pesquisas antigas do histórico</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="section-label">Backup e segurança</span>
+        <div class="drawer-actions-row">
+          <button type="button" class="btn" id="exportBackupBtn">Exportar .json</button>
+          <button type="button" class="btn" id="importBackupBtn">Importar .json</button>
+          <input type="file" id="importBackupInput" accept="application/json" class="is-hidden">
+          <button type="button" class="btn btn-danger" id="resetDefaultsBtn">Restaurar padrão</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspaces ("Mesas de Trabalho") Modal -->
+  <div class="modal-backdrop is-hidden" id="workspacesModal" role="dialog" aria-modal="true" aria-labelledby="workspacesModalTitle">
+    <div class="modal-card is-wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="workspacesModalTitle">Mesas de Trabalho (Conjuntos de Abas)</h2>
+        <button type="button" class="icon-close-btn" id="closeWorkspacesBtn" aria-label="Fechar mesas">×</button>
+      </div>
+      <form class="todo-form" id="saveWorkspaceForm">
+        <input type="text" class="field-input" id="workspaceNameInput" placeholder="Salvar abas abertas atuais como (ex.: Tese Suárez)..." maxlength="36">
+        <button type="submit" class="btn btn-primary">Salvar abas atuais</button>
+      </form>
+      <div class="ws-list" id="workspacesList"></div>
+    </div>
+  </div>
+
+  <!-- Scholarly & Dev Workbench Modal -->
+  <div class="modal-backdrop is-hidden" id="workbenchModal" role="dialog" aria-modal="true" aria-labelledby="workbenchModalTitle">
+    <div class="modal-card is-wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="workbenchModalTitle">Oficina de Estudos — Léxicos, Clássicas, Lógica, Matemática & Dev</h2>
+        <button type="button" class="icon-close-btn" id="closeWorkbenchBtn" aria-label="Fechar oficina">×</button>
+      </div>
+
+      <div class="wb-tabs" role="tablist">
+        <button type="button" class="wb-tab is-active" data-wb-tab="lexicons">Léxicos (PDFs)</button>
+        <button type="button" class="wb-tab" data-wb-tab="dictionary">Dicionário (7 Línguas)</button>
+        <button type="button" class="wb-tab" data-wb-tab="bible">Bíblia (Vulgata &amp; Ave Maria)</button>
+        <button type="button" class="wb-tab" data-wb-tab="greek">Grego & Latim</button>
+        <button type="button" class="wb-tab" data-wb-tab="scholastic">Escolástica</button>
+        <button type="button" class="wb-tab" data-wb-tab="logic">Lógica & Modal</button>
+        <button type="button" class="wb-tab" data-wb-tab="math">Matemática & LaTeX</button>
+        <button type="button" class="wb-tab" data-wb-tab="dev">Dev</button>
+      </div>
+
+      <!-- Tab 1: Offline PDF Lexicons Search -->
+      <div class="wb-panel" data-wb-panel="lexicons">
+        <div class="todo-form">
+          <input type="text" class="field-input" id="lexSearchInput" placeholder="Buscar termo latino/escolástico (ex.: habitus, substantia, actio, distinctio)...">
+          <select class="field-select" id="lexBookSelect" style="max-width:175px;">
+            <option value="all">Todos os 6 Léxicos</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="lexSearchBtn">Buscar</button>
+          <button type="button" class="btn" id="lexIndexToggleBtn" title="Ver lista alfabética compacta de entradas">Índice</button>
+        </div>
+        <div class="template-chips">
+          <button type="button" class="mini-chip" data-lex-preset="habitus">habitus</button>
+          <button type="button" class="mini-chip" data-lex-preset="substantia">substantia</button>
+          <button type="button" class="mini-chip" data-lex-preset="essentia">essentia</button>
+          <button type="button" class="mini-chip" data-lex-preset="actio">actio</button>
+          <button type="button" class="mini-chip" data-lex-preset="distinctio">distinctio</button>
+          <button type="button" class="mini-chip" data-lex-preset="caussa">caussa</button>
+        </div>
+        <div class="field-label" id="lexStatus">Carregando índice dos léxicos...</div>
+        <div class="lex-index-panel is-hidden" id="lexIndexPanel">
+          <div class="lex-index-col">
+            <input type="text" class="field-input" id="lexIndexFilterInput" placeholder="Filtrar lista (ex.: hab, act)..." style="padding:6px 9px;font-size:12px;">
+            <div class="lex-index-list" id="lexIndexList"></div>
+          </div>
+          <div class="lex-results-list" id="lexIndexViewer">
+            <div class="ref-box">Selecione qualquer verbete na lista à esquerda para ler o texto completo.</div>
+          </div>
+        </div>
+        <div class="lex-results-list" id="lexResults"></div>
+      </div>
+
+      <!-- Tab 1B: Multi-language Offline Dictionary -->
+      <div class="wb-panel is-hidden" data-wb-panel="dictionary">
+        <div class="todo-form">
+          <select class="field-select" id="dictLangSelect" style="max-width:230px;">
+            <option value="lat">Latim (Clássico + Medieval)</option>
+            <option value="grc">Grego (LSJ + Koiné · Translit.)</option>
+            <option value="heb">Hebraico (BDB + Strong)</option>
+            <option value="ita">Italiano</option>
+            <option value="deu">Alemão</option>
+            <option value="fra">Francês</option>
+            <option value="por">Português (Dic. Aberto)</option>
+          </select>
+          <input type="text" class="field-input" id="dictSearchInput" placeholder="Digite palavra (ex.: substantia, logos, a)lh/qeia, אֱלֹהִים, Wesen, être)...">
+          <button type="button" class="btn btn-primary" id="dictSearchBtn">Consultar</button>
+        </div>
+        <div class="template-chips">
+          <button type="button" class="mini-chip" data-dict-preset="lat:substantia">Lat: substantia</button>
+          <button type="button" class="mini-chip" data-dict-preset="grc:λόγος">Gr: λόγος</button>
+          <button type="button" class="mini-chip" data-dict-preset="heb:H430">Heb: H430 (אֱלֹהִים)</button>
+          <button type="button" class="mini-chip" data-dict-preset="ita:intelletto">It: intelletto</button>
+          <button type="button" class="mini-chip" data-dict-preset="deu:Wesen">De: Wesen</button>
+          <button type="button" class="mini-chip" data-dict-preset="fra:être">Fr: être</button>
+          <button type="button" class="mini-chip" data-dict-preset="por:sabedoria">Pt: sabedoria</button>
+        </div>
+        <div class="field-label" id="dictStatus">583 mil verbetes prontos offline (Lewis &amp; Short, LSJ, BDB/Strong, IT, DE, FR, Dicionário Aberto PT).</div>
+        <div class="lex-results-list" id="dictResults"></div>
+      </div>
+
+      <!-- Tab 1C: Bible (Vulgate + Ave Maria + LXX/Nestle 1904 + WLC Hebrew) -->
+      <div class="wb-panel is-hidden" data-wb-panel="bible">
+        <div class="todo-form">
+          <select class="field-select" id="bibleBookSelect" style="max-width:240px;"></select>
+          <select class="field-select" id="bibleChapSelect" style="max-width:100px;"></select>
+        </div>
+        <div class="template-chips" id="bibleColToggles">
+          <button type="button" class="mini-chip is-active" data-bible-col="la">Vulgata (Latim)</button>
+          <button type="button" class="mini-chip is-active" data-bible-col="pt">Ave Maria (PT)</button>
+          <button type="button" class="mini-chip is-active" data-bible-col="grc">Grego (LXX / Nestle 1904)</button>
+          <button type="button" class="mini-chip" data-bible-col="heb">Hebraico (WLC · AT)</button>
+        </div>
+        <div class="todo-form">
+          <input type="text" class="field-input" id="bibleSearchInput" placeholder="Referência (ex.: Jo 1,1 · Gn 1,1 · Sb 7) ou palavra (Λόγος, בְּרֵאשִׁית, verbum, caridade)...">
+          <button type="button" class="btn btn-primary" id="bibleSearchBtn">Ir / Buscar</button>
+        </div>
+        <div class="field-label" id="bibleStatus">Carregando Vulgata, Ave Maria, Grego (LXX/Nestle 1904) &amp; Hebraico (WLC)...</div>
+        <div class="bible-verses-list" id="bibleContentList"></div>
+      </div>
+
+      <!-- Tab 2: Polytonic Greek, Latin, Morphology & Anki Glossary -->
+      <div class="wb-panel is-hidden" data-wb-panel="greek">
+        <div class="field-group">
+          <label class="field-label" for="greekBetaInput">Conversor Beta-Code → Grego Politônico (ex.: <code>a)lh/qeia</code>, <code>lo/gos</code>, <code>ou)si/a</code>)</label>
+          <input type="text" class="field-input" id="greekBetaInput" placeholder="Digite em letras latinas + ) ( / \ = | ...">
+        </div>
+        <div class="field-group">
+          <input type="text" class="field-input greek-output" id="greekOutput" placeholder="ἀλήθεια, λόγος, οὐσία...">
+        </div>
+        <div class="drawer-actions-row">
+          <button type="button" class="btn btn-primary" id="copyGreekBtn">Copiar</button>
+          <button type="button" class="btn" id="lookupLogeionBtn">Logeion</button>
+          <button type="button" class="btn" id="lookupPhilologBtn">Philolog.us</button>
+          <button type="button" class="btn" id="clearGreekBtn">Limpar</button>
+        </div>
+        <div class="field-group">
+          <span class="section-label">Vogais politônicas & Macrons latinos</span>
+          <div class="char-grid" id="greekQuickRow"></div>
+          <div class="char-grid" id="latinMacronRow"></div>
+        </div>
+        <div class="field-group">
+          <span class="section-label">Numerais Romanos ↔ Arábicos (edições clássicas)</span>
+          <div class="form-row-2">
+            <input type="text" class="field-input" id="romanInput" placeholder="Romano (ex.: MDCCCLXXXIX)">
+            <input type="text" class="field-input" id="arabicInput" placeholder="Arábico (ex.: 1889)">
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="section-label">Glossário Pessoal → Exportar Anki (.csv)</span>
+          <form class="form-grid" id="glossaryForm">
+            <div class="form-row-2">
+              <input type="text" class="field-input" id="glTermInput" required placeholder="Termo (ex.: ἐντελέχεια)">
+              <input type="text" class="field-input" id="glTransInput" required placeholder="Tradução / sentido">
+            </div>
+            <div class="todo-form">
+              <select class="field-select" id="glLangSelect" style="max-width:110px;">
+                <option value="Latim">Latim</option>
+                <option value="Grego">Grego</option>
+                <option value="Escolástica">Escolástica</option>
+              </select>
+              <input type="text" class="field-input" id="glNotesInput" placeholder="Obra / observação (opcional)">
+              <button type="submit" class="btn btn-primary">+</button>
+              <button type="button" class="btn" id="exportAnkiBtn">Anki .csv</button>
+            </div>
+          </form>
+          <div class="todo-list" id="glossaryList"></div>
+        </div>
+        <div class="field-group" id="morphologyRefBox">
+          <span class="section-label">Guia Rápido de Morfologia (Offline)</span>
+        </div>
+
+        <!-- Gramática Latina — Napoleão Mendes de Almeida (Curso Único e Completo) -->
+        <div class="field-group nap-shell" id="napoleaoGrammarSection">
+          <div class="nap-header-bar">
+            <div>
+              <span class="section-label">Gramática Latina — Napoleão Mendes de Almeida (Obra Completa Offline)</span>
+              <div class="field-label" id="napStatus">104 Lições · § 1–542 · Tabelas, Questionários, Exercícios, Respostas &amp; Índice Analítico</div>
+            </div>
+            <div class="lex-presets-row">
+              <button type="button" class="mini-chip is-active" data-nap-mode="lesson">📖 Lição</button>
+              <button type="button" class="mini-chip" data-nap-mode="toc">📑 Índice Geral (104)</button>
+              <button type="button" class="mini-chip" data-nap-mode="index">🔤 Índice Analítico</button>
+              <button type="button" class="mini-chip" data-nap-mode="tables">📊 Só Tabelas</button>
+            </div>
+          </div>
+
+          <div class="nap-controls-grid">
+            <select class="field-select" id="napPartSelect" title="Selecionar Lição ou Seção da Gramática"></select>
+            <select class="field-select" id="napFilterSelect" title="Filtrar tipo de conteúdo">
+              <option value="all">Tudo (Doutrina, Tabelas, Notas &amp; Exercícios)</option>
+              <option value="doctrine">Só Doutrina (§ Parágrafos &amp; Tabelas)</option>
+              <option value="tables">Só Tabelas &amp; Paradigmas</option>
+              <option value="vocab">Só Vocabulários</option>
+              <option value="exercises">Só Questionários &amp; Exercícios</option>
+            </select>
+          </div>
+
+          <div class="todo-form">
+            <input type="text" class="field-input" id="napSearchInput" placeholder="Buscar tema, § ou termo (ex.: Nominativo, § 48, rosa, ablativo absoluto, consecutio, gerúndio)...">
+            <button type="button" class="btn btn-primary" id="napSearchBtn">Buscar</button>
+            <button type="button" class="btn" id="napClearSearchBtn" title="Limpar busca e voltar à lição">Limpar</button>
+          </div>
+
+          <div class="lex-presets-row" id="napQuickChips">
+            <button type="button" class="mini-chip" data-nap-preset="Nominativo">Nominativo</button>
+            <button type="button" class="mini-chip" data-nap-preset="Genitivo">Genitivo</button>
+            <button type="button" class="mini-chip" data-nap-preset="Dativo">Dativo</button>
+            <button type="button" class="mini-chip" data-nap-preset="Ablativo">Ablativo</button>
+            <button type="button" class="mini-chip" data-nap-preset="Acusativo">Acusativo</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L7">1ª Decl.</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L11">2ª Decl.</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L18">3ª Decl.</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L22">4ª Decl.</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L23">5ª Decl.</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L24">Quadro Geral Decl.</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L53">Verbo Sum</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L51">1ª/2ª Conj.</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L52">3ª/4ª Conj.</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L65">Depoentes</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L58">Sujeito Acusativo</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L59">Ablativo Absoluto</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L77">Consecutio</button>
+            <button type="button" class="mini-chip" data-nap-lesson="L97">Métrica</button>
+          </div>
+
+          <div class="nap-nav-bar" id="napLessonNavBar">
+            <button type="button" class="btn" id="napPrevBtn">◀ Anterior</button>
+            <div class="nap-current-heading" id="napCurrentHeading">Lição 1 • Nominativo</div>
+            <div class="nap-nav-right">
+              <button type="button" class="mini-chip" id="napJumpAnswersBtn" title="Ver respostas desta lição">Respostas</button>
+              <button type="button" class="mini-chip" id="napSaveLessonBtn" title="Enviar resumo/lição ao Caderno">+ Caderno</button>
+              <button type="button" class="btn" id="napNextBtn">Próxima ▶</button>
+            </div>
+          </div>
+
+          <div class="nap-viewport" id="napViewport"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Scholastic Distinctions & Axioms -->
+      <div class="wb-panel is-hidden" data-wb-panel="scholastic">
+        <input type="text" class="field-input" id="distinctionFilterInput" placeholder="Filtrar distinção ou axioma escolástico (ex.: potentia, suppositio, analogia)...">
+        <div class="lex-results-list" id="distinctionsList"></div>
+      </div>
+
+      <!-- Tab 4: Propositional Logic + Modal Kripke Tester -->
+      <div class="wb-panel is-hidden" data-wb-panel="logic">
+        <div class="field-group">
+          <label class="field-label" for="logicFormulaInput">Fórmula proposicional (<code>~ ¬</code>, <code>&amp; ∧</code>, <code>| ∨</code>, <code>-&gt; →</code>, <code>&lt;-&gt; ↔</code>)</label>
+          <div class="todo-form">
+            <input type="text" class="field-input" id="logicFormulaInput" value="(P -> Q) & ~Q -> ~P">
+            <button type="button" class="btn btn-primary" id="evalLogicBtn">Analisar</button>
+          </div>
+          <div class="template-chips">
+            <button type="button" class="mini-chip" data-logic-preset="(P -> Q) & ~Q -> ~P">Modus Tollens</button>
+            <button type="button" class="mini-chip" data-logic-preset="((P -> Q) & (Q -> R)) -> (P -> R)">Silogismo Hipotético</button>
+            <button type="button" class="mini-chip" data-logic-preset="~(P & Q) <-> (~P | ~Q)">De Morgan</button>
+            <button type="button" class="mini-chip" data-logic-preset="(P -> Q) & Q -> P">Falácia do Consequente</button>
+          </div>
+        </div>
+        <div class="logic-verdict" id="logicVerdict"></div>
+        <div class="ref-box" id="logicNormals"></div>
+        <div class="truth-table-wrap" id="logicTableWrap"></div>
+
+        <div class="field-group">
+          <span class="section-label">Equivalência (F₁ ≡ F₂) &amp; Simplificador Booleano / Mapa de Karnaugh (até 4 var.)</span>
+          <div class="todo-form">
+            <input type="text" class="field-input" id="logicCompareInput" placeholder="F₂ para comparar (ex.: ~P | Q)">
+            <button type="button" class="btn" id="compareLogicBtn">Comparar</button>
+            <button type="button" class="btn btn-primary" id="simplifyKmapBtn">Simplificar F₁</button>
+          </div>
+          <div class="ref-box is-hidden" id="logicEquivBox"></div>
+        </div>
+
+        <div class="field-group">
+          <span class="section-label">Validador das 8 Regras do Silogismo Categórico</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+            <select class="field-select" id="sylMajSelect" title="Premissa Maior">
+              <option value="A">Maior: A (Todo)</option>
+              <option value="E">Maior: E (Nenhum)</option>
+              <option value="I">Maior: I (Algum)</option>
+              <option value="O">Maior: O (Algum não)</option>
+            </select>
+            <select class="field-select" id="sylMinSelect" title="Premissa Menor">
+              <option value="A">Menor: A (Todo)</option>
+              <option value="E">Menor: E (Nenhum)</option>
+              <option value="I">Menor: I (Algum)</option>
+              <option value="O">Menor: O (Algum não)</option>
+            </select>
+            <select class="field-select" id="sylConSelect" title="Conclusão">
+              <option value="A">Concl.: A (Todo)</option>
+              <option value="E">Concl.: E (Nenhum)</option>
+              <option value="I">Concl.: I (Algum)</option>
+              <option value="O">Concl.: O (Algum não)</option>
+            </select>
+            <select class="field-select" id="sylFigSelect" title="Figura">
+              <option value="1">1ª Fig. (M-P, S-M)</option>
+              <option value="2">2ª Fig. (P-M, S-M)</option>
+              <option value="3">3ª Fig. (M-P, M-S)</option>
+              <option value="4">4ª Fig. (P-M, M-S)</option>
+            </select>
+          </div>
+          <div class="logic-verdict" id="sylResultBox"></div>
+        </div>
+
+        <div class="field-group">
+          <span class="section-label">Testador de Lógica Modal (Kripke · [] = □, &lt;&gt; = ◇)</span>
+          <div class="todo-form">
+            <input type="text" class="field-input" id="modalFormulaInput" value="[]P -> P" placeholder="Ex.: []P -> P, []P -> [][]P">
+            <select class="field-select" id="modalSystemSelect" style="max-width:95px;">
+              <option value="K">K</option>
+              <option value="T">T</option>
+              <option value="S4">S4</option>
+              <option value="S5">S5</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="evalModalBtn">Testar</button>
+          </div>
+          <div class="template-chips">
+            <button type="button" class="mini-chip" data-modal-preset="[]P -> P">Axioma T (□P → P)</button>
+            <button type="button" class="mini-chip" data-modal-preset="[]P -> [][]P">Axioma 4 (□P → □□P)</button>
+            <button type="button" class="mini-chip" data-modal-preset="<>P -> []<>P">Axioma 5 (◇P → □◇P)</button>
+            <button type="button" class="mini-chip" data-modal-preset="[](P -> Q) -> ([]P -> []Q)">Axioma K</button>
+          </div>
+          <div class="logic-verdict" id="modalResultBox"></div>
+        </div>
+
+        <div class="ref-box">
+          <strong>Quadrado &amp; Modos Silogísticos:</strong>
+          <strong>A</strong> (Todo S é P) · <strong>E</strong> (Nenhum S é P) · <strong>I</strong> (Algum S é P) · <strong>O</strong> (Algum S não é P)<br>
+          <em>1ª Fig.:</em> Barbara, Celarent, Darii, Ferio · <em>2ª Fig.:</em> Cesare, Camestres, Festino, Baroco · <em>3ª Fig.:</em> Darapti, Disamis, Datisi, Felapton, Bocardo, Ferison
+        </div>
+
+        <div class="field-group">
+          <span class="section-label">Fichas Interativas — Lógica de Urráburu (Português)</span>
+          <div class="template-chips" id="urraburuChipsRow"></div>
+          <div class="urraburu-card" id="urraburuCardView"></div>
+        </div>
+
+        <div class="field-group">
+          <span class="section-label">Compêndio Urráburu (Texto Original · R=Regra, D=Def., T=Tese, P=Prova, O=Obj., S=Sol.)</span>
+          <div class="todo-form">
+            <select class="field-select" id="urraburuDispSelect" style="max-width:230px;"></select>
+            <select class="field-select" id="urraburuTagSelect" style="max-width:110px;">
+              <option value="all">Todos</option>
+              <option value="R">R · Regras</option>
+              <option value="D">D · Def.</option>
+              <option value="T">T · Teses</option>
+              <option value="P">P · Provas</option>
+              <option value="O">O · Obj.</option>
+              <option value="S">S · Sol.</option>
+            </select>
+            <input type="text" class="field-input" id="urraburuSearchInput" placeholder="Filtrar no Urráburu...">
+          </div>
+          <div class="lex-results-list" id="urraburuBookList" style="max-height:240px;"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Math Calculator, 2D Plotter, Matrix & Offline LaTeX -->
+      <div class="wb-panel is-hidden" data-wb-panel="math">
+        <div class="field-group">
+          <label class="field-label" for="mathExprInput">Calculadora científica (<code>sqrt</code>, <code>sin</code>, <code>cos</code>, <code>ln</code>, <code>log</code>, <code>fact</code>, <code>pi</code>, <code>e</code>, <code>^</code>)</label>
+          <input type="text" class="field-input" id="mathExprInput" placeholder="Ex.: sqrt(2) * pi / 4 + fact(5)">
+          <div class="math-result-box" id="mathResult">= —</div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="plotExprInput">Plotter 2D f(x)</label>
+          <div class="todo-form">
+            <input type="text" class="field-input" id="plotExprInput" value="sin(x)/x" placeholder="Ex.: x^3 - 3*x">
+            <button type="button" class="btn btn-primary" id="plotBtn">Plotar</button>
+          </div>
+          <canvas class="plot-canvas" id="plotCanvas" width="620" height="190"></canvas>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="matrixInput">Matriz 2×2 ou 3×3 (determinante, transposta, inversa)</label>
+          <div class="todo-form" style="align-items:flex-start;">
+            <textarea class="field-textarea" id="matrixInput" style="min-height:68px;flex:1;" placeholder="1 2&#10;3 4">2 1
+1 3</textarea>
+            <button type="button" class="btn btn-primary" id="evalMatrixBtn">Calcular</button>
+          </div>
+          <pre class="matrix-pre" id="matrixResultBox">—</pre>
+        </div>
+        <div class="field-group">
+          <div class="latex-header-row">
+            <label class="field-label" for="latexPreviewInput" style="margin:0;">Estúdio LaTeX Offline (MathJax 3 + MiKTeX Real · PNG Transparente)</label>
+            <div class="latex-engine-switch">
+              <button type="button" class="mini-chip is-active" id="latexEngineMathJaxBtn" title="Renderização vetorial instantânea offline (MathJax 3)">⚡ Instantâneo</button>
+              <button type="button" class="mini-chip" id="latexEngineMiktexBtn" title="Compilação real com seu MiKTeX local (TikZ, tikz-cd, bussproofs, stmaryrd, tipa...)">🏛️ TeX Real (MiKTeX)</button>
+              <button type="button" class="mini-chip" id="latexCopyPromptBtn" title="Copiar instrução para enviar a uma IA e receber LaTeX compatível">📋 Copiar Comanda</button>
+            </div>
+          </div>
+          <div class="field-label" id="latexEngineStatus">Motor MathJax 3 offline ativo · suporte completo AMS, Lógica, Filosofia e Fontes.</div>
+          <textarea class="field-textarea latex-code-input" id="latexPreviewInput" spellcheck="false" placeholder="Digite qualquer fórmula ou ambiente LaTeX (ex.: \mathcal{M}, w \Vdash \Box\varphi, \begin{prooftree}..., \begin{tikzcd}...)&#10;Ctrl+Enter compila no MiKTeX.">\mathcal{M}, w \Vdash \Box \varphi \iff \forall v\,(wRv \to \mathcal{M}, v \Vdash \varphi)</textarea>
+          <div class="template-chips" id="latexPresetsRow"></div>
+          <div class="latex-preview-box" id="latexPreviewOutput"></div>
+          <div class="latex-warn-banner is-hidden" id="latexWarnBanner">
+            <span id="latexWarnText"></span>
+            <button type="button" class="mini-chip is-active" id="latexWarnCompileBtn">Compilar com MiKTeX Real</button>
+          </div>
+          <div class="drawer-actions-row latex-toolbar">
+            <button type="button" class="mini-chip is-active" id="latexWhiteBtn" data-latex-color="white">Branca</button>
+            <button type="button" class="mini-chip" id="latexBlackBtn" data-latex-color="black">Preta</button>
+            <button type="button" class="mini-chip" id="latexGoldBtn" data-latex-color="gold">Dourada</button>
+            <select class="field-select" id="latexScaleSelect" title="Resolução do PNG" style="width:auto;padding:5px 9px;font-size:12px;">
+              <option value="2">2× (240 DPI)</option>
+              <option value="3" selected>3× (360 DPI)</option>
+              <option value="4">4× (480 DPI)</option>
+            </select>
+            <button type="button" class="btn" id="latexCompileBtn" style="width:auto;padding:0 11px;">Compilar MiKTeX</button>
+            <button type="button" class="btn btn-primary" id="latexCopyPngBtn" style="margin-left:auto;">Copiar PNG</button>
+            <button type="button" class="btn" id="latexDownloadPngBtn">PNG</button>
+            <button type="button" class="btn" id="latexDownloadSvgBtn" title="Baixar vetor SVG">SVG</button>
+          </div>
+          <details class="latex-preamble-box">
+            <summary>Preâmbulo MiKTeX personalizado (pacotes e macros extras)</summary>
+            <textarea class="field-textarea latex-code-input" id="latexPreambleInput" spellcheck="false" style="min-height:60px;margin-top:6px;" placeholder="Ex.: \usepackage{ebproof}&#10;\newcommand{\necess}{\Box}"></textarea>
+          </details>
+        </div>
+        <div class="field-group">
+          <span class="section-label">Símbolos (clique para copiar · Shift+clique insere no LaTeX)</span>
+          <div class="char-grid" id="symbolPaletteRow"></div>
+        </div>
+      </div>
+
+      <!-- Tab 6: Dev Tools -->
+      <div class="wb-panel is-hidden" data-wb-panel="dev">
+        <div class="field-group">
+          <span class="section-label">Conversor de Bases</span>
+          <div class="base-grid">
+            <input type="text" class="field-input" id="baseDecInput" placeholder="Decimal (ex.: 255)">
+            <input type="text" class="field-input" id="baseHexInput" placeholder="Hex (ex.: 0xFF)">
+            <input type="text" class="field-input" id="baseBinInput" placeholder="Binário (ex.: 11111111)">
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="section-label">Formatador / Validador JSON</span>
+          <textarea class="field-textarea" id="devJsonInput" style="min-height:92px;" placeholder='{"tema":"nocturne","ativo":true}'></textarea>
+          <div class="drawer-actions-row">
+            <button type="button" class="btn btn-primary" id="devJsonFormatBtn">Formatar</button>
+            <button type="button" class="btn" id="devJsonMinBtn">Minificar</button>
+            <span class="field-label" id="devJsonStatus" style="align-self:center;"></span>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="section-label">Testador Regex</span>
+          <div class="todo-form">
+            <input type="text" class="field-input" id="devRegexPattern" placeholder="Padrão (ex.: \b[A-Z]+\b)">
+            <input type="text" class="field-input" id="devRegexFlags" value="g" style="max-width:70px;" placeholder="Flags">
+          </div>
+          <input type="text" class="field-input" id="devRegexText" placeholder="Texto para testar...">
+          <div class="ref-box" id="devRegexOutput">—</div>
+        </div>
+        <div class="field-group">
+          <span class="section-label">Inspetor Unicode / NFC-NFD (ótimo para Grego Politônico)</span>
+          <input type="text" class="field-input" id="devUnicodeInput" placeholder="Cole texto grego/latino (ex.: ἀλήθεια)">
+          <div class="ref-box" id="devUnicodeOutput">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Alt+K) -->
+  <div class="modal-backdrop is-hidden" id="cmdPaletteModal" role="dialog" aria-modal="true" aria-label="Paleta Rápida">
+    <div class="modal-card" style="max-width:540px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Paleta Rápida (Alt + K)</h2>
+        <button type="button" class="icon-close-btn" id="closePaletteBtn" aria-label="Fechar">×</button>
+      </div>
+      <input type="text" class="field-input" id="cmdPaletteInput" autocomplete="off" placeholder="Ex.: b: Jo 1,1 · lat: habitus · gr: logos · heb: H430 · pt: ser · lex: actio · u: regra">
+      <div class="template-chips">
+        <button type="button" class="mini-chip" data-cmd-fill="b: Jo 1,1">b: Jo 1,1</button>
+        <button type="button" class="mini-chip" data-cmd-fill="lat: substantia">lat: substantia</button>
+        <button type="button" class="mini-chip" data-cmd-fill="gr: logos">gr: logos</button>
+        <button type="button" class="mini-chip" data-cmd-fill="lex: habitus">lex: habitus</button>
+        <button type="button" class="mini-chip" data-cmd-fill="u: silogismo">u: silogismo</button>
+      </div>
+      <div class="field-label" id="cmdPaletteHint">Comandos: <code>b:</code> Bíblia · <code>lat/gr/heb/ita/de/fr/pt:</code> Dicionário · <code>lex:</code> 6 PDFs · <code>u:</code> Urráburu · <code>caderno</code> · <code>foco</code> · <code>mesas</code></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="scripts/defaults.js"></script>
+  <script src="scripts/storage.js"></script>
+  <script src="scripts/lexicon-engine.js"></script>
+  <script src="scripts/dictionary-engine.js"></script>
+  <script src="scripts/bible-engine.js"></script>
+  <script src="scripts/scholastic-data.js"></script>
+  <script src="scripts/mathjax-config.js"></script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+  <script src="scripts/latex-engine.js"></script>
+  <script src="scripts/logic-math-dev.js"></script>
+  <script src="scripts/workbench.js"></script>
+  <script src="scripts/newtab.js"></script>
+</body>
+</html>

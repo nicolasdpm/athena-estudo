@@ -1,0 +1,53 @@
+# Arquivos brutos, PDFs e bancos de dados locais
+*.pdf
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+*.parquet
+*.tsv
+Gramática Latina.txt
+Logica_compacta.json
+Léxicos/
+Lexicos/
+db/
+database/
+databases/
+corpus/
+obras/
+books/
+raw/
+
+# Configurações e caches pessoais locais
+athena-newtab/host/com.athena.yt_downloader.json
+nocturne-study-theme/Cached Theme.pak
+
+# Pastas e arquivos locais de automação e rascunhos
+.gemini/
+.agents/
+.claude/
+.cursor/
+.codex/
+GEMINI.md
+CLAUDE.md
+AGENTS.md
+*.prompt
+*.prompt.md
+prompts/
+brain/
+scratch/
+
+# Sistema operacional, editores, Python e Node
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+node_modules/
+*.log
+*.tmp

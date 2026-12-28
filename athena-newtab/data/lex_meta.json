@@ -1,0 +1,56 @@
+[
+  {
+    "id": "signoriello",
+    "short": "Signoriello",
+    "title": "Lexicon Peripateticum (Distinções & Axiomas)",
+    "file": "Lexicon_peripateticum_philosophico_theol.pdf",
+    "pages": 423,
+    "indexedPages": 417,
+    "entries": 274
+  },
+  {
+    "id": "schol_theol",
+    "short": "Lex. Scholastico-Theol.",
+    "title": "Lexicon Philosophico-Theologicum",
+    "file": "Lexcicon_philosophico_theologicum_in_quo.pdf",
+    "pages": 369,
+    "indexedPages": 359,
+    "entries": 1413
+  },
+  {
+    "id": "zama_mellini",
+    "short": "Zama Mellini",
+    "title": "Zama Mellini — Lexicon Peripateticum",
+    "file": "Lexicon_peripateticum_quo_veterum_theolo (1).pdf",
+    "pages": 145,
+    "indexedPages": 134,
+    "entries": 141
+  },
+  {
+    "id": "chauvin",
+    "short": "Chauvin",
+    "title": "Chauvin — Lexicon Philosophicum",
+    "file": "Lexicon_philosophicum.pdf",
+    "pages": 671,
+    "indexedPages": 669,
+    "entries": 403
+  },
+  {
+    "id": "goclenius",
+    "short": "Goclenius",
+    "title": "Goclenius — Lexicon Philosophicum",
+    "file": "Lexicon_philosophicum_quo_tanquam_clave.pdf",
+    "pages": 1173,
+    "indexedPages": 1163,
+    "entries": 807
+  },
+  {
+    "id": "index_lat",
+    "short": "Index Latinorum",
+    "title": "Lexicon Philosophicum sive Index Latinorum Verborum",
+    "file": "Lexicon_philosophicum_sive_index_latinor.pdf",
+    "pages": 343,
+    "indexedPages": 334,
+    "entries": 2
+  }
+]

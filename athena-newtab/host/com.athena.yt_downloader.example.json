@@ -1,0 +1,9 @@
+{
+  "name": "com.athena.yt_downloader",
+  "description": "Athena Estudo — Host local (YouTube MP4/MP3 + MiKTeX LaTeX)",
+  "path": "C:\\caminho\\para\\athena-estudo\\athena-newtab\\host\\yt_host.bat",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://COLOQUE_AQUI_O_ID_DA_EXTENSAO/"
+  ]
+}

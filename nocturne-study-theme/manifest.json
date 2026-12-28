@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Nocturne Study — Tema Escuro",
+  "version": "1.0.0",
+  "description": "Tema escuro obsidiana com acentos em ouro suave, criado para leitura prolongada, filosofia e estudos.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "theme": {
+    "colors": {
+      "frame": [12, 14, 19],
+      "frame_inactive": [9, 11, 15],
+      "toolbar": [19, 23, 32],
+      "tab_text": [238, 233, 223],
+      "tab_background_text": [152, 160, 176],
+      "tab_background_text_inactive": [118, 126, 142],
+      "bookmark_text": [216, 211, 200],
+      "omnibox_background": [13, 16, 23],
+      "omnibox_text": [240, 236, 228],
+      "ntp_background": [12, 14, 19],
+      "ntp_text": [238, 233, 223],
+      "ntp_link": [212, 168, 83],
+      "button_background": [28, 34, 46]
+    },
+    "tints": {
+      "buttons": [0.11, 0.22, 0.78],
+      "frame_inactive": [-1, -1, 0.45],
+      "background_tab": [-1, -1, 0.55]
+    }
+  }
+}

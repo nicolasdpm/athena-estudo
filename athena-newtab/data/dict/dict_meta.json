@@ -1,0 +1,44 @@
+[
+  {
+    "id": "lat",
+    "label": "Latim (Clássico + Medieval / L&S + Wikt.)",
+    "source": "Perseus Lewis & Short + Wiktionary Latin",
+    "count": 88908
+  },
+  {
+    "id": "grc",
+    "label": "Grego Clássico & Koiné (LSJ + Wikt.)",
+    "source": "Perseus LSJ + Wiktionary Ancient Greek",
+    "count": 135182
+  },
+  {
+    "id": "heb",
+    "label": "Hebraico (BDB + Strong)",
+    "source": "OpenScriptures BDB & Strong",
+    "count": 20519
+  },
+  {
+    "id": "ita",
+    "label": "Italiano",
+    "source": "Wikizionario / Wiktionary",
+    "count": 114406
+  },
+  {
+    "id": "deu",
+    "label": "Alemão",
+    "source": "Wiktionary (DE)",
+    "count": 70407
+  },
+  {
+    "id": "fra",
+    "label": "Francês",
+    "source": "Wiktionary (FR)",
+    "count": 79348
+  },
+  {
+    "id": "por",
+    "label": "Português (Dicionário Aberto)",
+    "source": "Dicionário Aberto (Cândido de Figueiredo)",
+    "count": 127577
+  }
+]
