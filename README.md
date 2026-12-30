@@ -1,95 +1,86 @@
-# Athena Estudo
+# Athena Estudo para Chromium e Firefox
 
-![Licença: GPLv3](https://img.shields.io/badge/licen%C3%A7a-GPLv3-blue.svg)
-![Pré-release](https://img.shields.io/badge/vers%C3%A3o-v0.9.0--beta.1-amber.svg)
-![Navegador](https://img.shields.io/badge/navegador-Chrome%20%7C%20Brave%20%7C%20Edge%20(MV3)-lightgrey.svg)
-![Offline](https://img.shields.io/badge/uso-offline--first-success.svg)
+O [Athena Estudo](https://github.com/nicolasdpm/athena-estudo), de nicolasdpm e colaboradores, transforma a nova aba em uma mesa de estudos. Esta adaptação compartilha a interface, o código e o acervo entre Chromium e Gecko. O tema Nocturne é opcional.
 
-Extensão **100% local e sem rastreamento** para Chrome, Brave e Edge, feita para todos os estudantes — especialmente de **Filosofia, Escolástica, Línguas Clássicas, Lógica, Matemática e Programação**.
+O acervo inclui seis léxicos escolásticos, dicionários em sete idiomas, Bíblia poliglota, a *Logica* de Urráburu e a gramática de Napoleão Mendes de Almeida. O caderno, o Pomodoro, as tabelas-verdade, o editor LaTeX e as ferramentas de grego e latim funcionam sem o auxiliar externo.
 
-> **Aviso de pré-release (`v0.9.0-beta.1`)**
->
-> Esta é uma versão **pré-release**, já totalmente utilizável no dia a dia, mas ainda em polimento. Sugestões, relatos de erro e *Pull Requests* são muito bem-vindos.
->
-> **Sobre o acervo público:** nesta versão não estão todas as obras que poderiam entrar porque um banco de dados completo de autores ficaria grande demais para distribuir aqui. Mesmo assim, o que já vem incluído — **dicionários offline em 7 idiomas, Bíblia poliglota (73 livros com leitura fonética), 6 léxicos escolásticos indexados, a *Logica* de Urráburu e a *Gramática Latina* de Napoleão Mendes de Almeida** — já cobre muito bem o estudo diário.
->
-> Talvez no futuro eu publique uma versão separada com toda a base completa (mais de **53 mil obras só de autores escolásticos**), mas isso fica para depois. O objetivo agora é desenvolver e melhorar a extensão e suas funcionalidades junto com quem usa.
+## Instalação
 
----
+Se recebeu apenas os fontes, execute `python3 empacotar.py` ou `py -3 empacotar.py` na raiz com Python 3.10 ou superior. Os quatro pacotes ficam em `dist/`. Quem já recebeu os pacotes pode pular a compilação.
 
-## O que ela faz
+**Atualização da primeira versão Gecko** — Os IDs do Athena e do Nocturne mudaram. Antes de remover a extensão antiga, use **Configurações → Exportar .json**. Carregue a versão nova e escolha **Importar .json**. Confira as notas antes de descartar a cópia. Se instalou o auxiliar opcional, remova o registro antigo conforme as instruções abaixo antes de registrá-lo novamente.
 
-- **Nova Guia limpa + Pomodoro + Mesas de Trabalho:** atalhos organizados por área (*Escolástica & Patrística*, *Latim, Grego & Humanismo*, *Filosofia Moderna*, *Matemática & Lógica*, *Programação & Dev*), timer Pomodoro e abertura de grupos de abas em um clique.
-- **Léxicos Escolásticos & Urráburu:** busca offline em 6 léxicos filosófico-teológicos (Signoriello, Lex. Philosophico-Theologicum, Zama Mellini, Chauvin, Goclenius e Index Latinorum) e navegação estruturada na *Logica* de Urráburu.
-- **Grego Politônico, Latim & Gramática do Napoleão:** conversor Beta-Code, busca flexível (aceita transliteração como `ousia`), macrons latinos e a *Gramática Latina* de Napoleão Mendes de Almeida completa, com busca, índice analítico e tabelas.
-- **Dicionários offline (7 idiomas):** Latim, Grego, Hebraico, Italiano, Alemão, Francês e Português.
-- **Bíblia Poliglota (73 livros):** visualização lado a lado com transliteração fonética para o português em grego e hebraico.
-- **Lógica, Matemática & LaTeX:** tabela-verdade (FNC/FND), lógica modal em modelos de Kripke, silogismos, matrizes, plotter 2D e editor LaTeX (instantâneo offline via MathJax 3 + modo opcional com MiKTeX local).
-- **Ferramentas Dev & Produtividade:** conversor de bases, JSON, Regex, Unicode, paleta rápida (`Alt+K`), omnibox (`at` + `Tab`), citações em ABNT/BibTeX e modo escuro por site.
-- **YouTube (opcional):** extrator de transcrição limpa em `.txt` (nativo no navegador) e downloader MP4/MP3 (via host local opcional).
+### Chromium, Chrome, Brave e Edge
 
----
+1. Extraia `Athena-Chromium.zip` para uma pasta fixa. Se estiver usando os fontes, use diretamente `athena-newtab/`.
+2. Abra `chrome://extensions`, `brave://extensions` ou `edge://extensions`. Ative o modo do desenvolvedor e escolha **Carregar sem compactação**.
+3. Selecione a pasta que contém o manifesto. Abra uma nova aba.
+4. Se quiser o tema, extraia `Nocturne-Chromium.zip` em outra pasta e repita o procedimento. Nos fontes, use `nocturne-study-theme/`.
 
-## Como instalar (guia rápido)
+### Firefox e LibreWolf
 
-Como boa parte de quem vai usar vem da filosofia — e estudante de filosofia só sabe filosofia, quando muito —, deixei tudo bem mastigado para ninguém sofrer instalando.
+O alvo é Firefox de computador 140 ou posterior. Derivados podem limitar a substituição da nova aba. A versão mínima declarada não foi testada.
 
-### 1. Instalar a extensão (já funciona quase tudo na hora)
+1. Abra `about:debugging#/runtime/this-firefox` na barra de endereços.
+2. Escolha **Carregar extensão temporária** e selecione `Athena-Firefox.xpi`. Se preferir carregar uma pasta, extraia o XPI e selecione o manifesto extraído. O manifesto da pasta de fontes é exclusivo do Chromium.
+3. Abra uma nova aba e confirme a mudança se o navegador solicitar. Se outra extensão controlar a nova aba, escolha qual manter.
+4. Para usar também o tema escuro, repita o procedimento com `Nocturne-Firefox.xpi`. O tema é independente.
 
-1. Baixe o projeto clicando em **Code → Download ZIP** (ou use `git clone https://github.com/nicolasdpm/athena-estudo.git`).
-2. Extraia o ZIP em uma pasta fixa (por exemplo, `C:\AthenaEstudo`). Não apague nem mova essa pasta depois.
-3. No Chrome, Brave ou Edge, abra `chrome://extensions`.
-4. Ative o **Modo do desenvolvedor** (canto superior direito).
-5. Clique em **Carregar sem compactação** e selecione a pasta `athena-newtab`.
-6. *(Opcional)* Faça o mesmo para `nocturne-study-theme` se quiser o tema escuro na moldura do navegador.
+Os pacotes de desenvolvimento estão sem assinatura. A instalação temporária termina ao reiniciar o navegador. Antes de guardar trabalho importante, faça um backup em **Configurações → Exportar .json** e salve o caderno em **Baixar .md**. Evite remover a extensão sem exportar os dados.
 
-Pronto! A Nova Guia, os dicionários, a Bíblia, os léxicos, a Gramática Latina, a lógica, o LaTeX instantâneo e a transcrição do YouTube já funcionam **sem instalar mais nada**.
+Para distribuição permanente no Firefox estável, revise as declarações de dados, as licenças do acervo e as exigências de revisão de código, e solicite a assinatura de cada pacote à Mozilla. A distribuição pode ser privada, sem listagem pública. Consulte [instalação temporária](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) e [assinatura e distribuição](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
 
-### 2. Extras locais opcionais (YouTube MP4/MP3 e MiKTeX Real)
+## O que experimentar
 
-Para manter o repositório leve, programas externos não vêm empacotados aqui:
+- Na barra de endereços, digite `at`, espaço e `lex actus`. Nos resultados, clique em **Ler texto** para abrir a transcrição da página. O OCR pode conter erros. Os PDFs de origem ficam fora do pacote.
+- Experimente `at dic amo` para procurar no dicionário, ou `at note Revisar o capítulo` para acrescentar uma nota.
+- Selecione uma palavra em uma página comum e abra o menu de contexto do Athena. O painel da barra de ferramentas também reúne atalhos e ferramentas de leitura. O navegador restringe scripts em páginas internas ou protegidas.
+- Os dados dos léxicos, dicionários, Bíblia, gramática e lógica vêm do repositório original. Buscas em sites externos, imagens remotas escolhidas pelo usuário e funções de mídia podem usar a rede.
 
-- **LaTeX Instantâneo:** já funciona direto na extensão, sem MiKTeX.
-- **MiKTeX (opcional):** só é necessário se você quiser compilar pacotes TeX pesados (`tikz`, `tikz-cd`, `bussproofs`, `ebproof`, `forest`).
-- **YouTube MP4/MP3 e MiKTeX local:** dependem apenas do Python 3 e do script em `athena-newtab/host/`.
+## Privacidade e permissões
 
-O passo a passo detalhado, feito para leigos, está em [docs/guia-instalacao-local.md](docs/guia-instalacao-local.md).
+A limpeza do histórico começa **desativada**. A opção automática pede acesso ao histórico e apaga visitas a endereços de pesquisa reconhecidos. A limpeza manual pede confirmação e examina até 5.000 URLs recentes. O navegador pode conservar uma permissão depois de desligar um recurso. Para revogá-la, abra a página de extensões do navegador (no Firefox, `about:addons`) e confira as permissões do Athena.
 
----
+Os atalhos usam monogramas por padrão. A alternativa usa ícones já disponíveis como dados de abas da janela atual. A lista de atalhos não é enviada a um serviço de ícones. O acesso às abas também permite salvar conjuntos de páginas. O modo escuro automático e o bloqueio de foco solicitam acesso aos domínios escolhidos e respectivos subdomínios. O painel usa a aba ativa, a área de transferência, scripts e downloads para leitura, citações e exportações.
 
-## Estrutura do repositório
+## Integração local opcional
 
-```text
-athena-estudo/
-├── athena-newtab/          # Extensão principal (Manifest V3)
-│   ├── data/               # Dicionários, Bíblia, léxicos, Urráburu e Gramática
-│   ├── host/               # Host local opcional (Python: YouTube + MiKTeX)
-│   ├── icons/              # Ícones da extensão
-│   ├── scripts/            # Lógica da extensão e motores offline
-│   ├── styles/             # Estilos (Nova Guia e Popup)
-│   └── vendor/             # MathJax 3 offline
-├── nocturne-study-theme/   # Tema escuro complementar para o navegador
-├── docs/                   # Guias de instalação e uso
-├── extras/                 # Favoritos exportáveis de filosofia e estudos
-├── .github/                # Templates de Issues e Pull Requests
-├── CONTRIBUTING.md         # Como contribuir com o projeto
-└── LICENSE                 # GNU GPLv3
+**Chromium** — Para Windows, veja o [guia do auxiliar e do MiKTeX](docs/guia-instalacao-local.md). O registro automático fornecido para Chrome, Edge e Brave usa PowerShell. Nos demais sistemas, o instalador Gecko não registra o auxiliar para Chromium.
+
+### Firefox e LibreWolf
+
+MathJax e as consultas ao acervo funcionam sem Python. Para a compilação externa de LaTeX e as funções de mídia, extraia o código em uma pasta permanente. Execute os comandos na raiz do projeto. O instalador registra o auxiliar apenas para o usuário atual e para o ID desta extensão. Não use o instalador PowerShell do Chromium.
+
+Em Linux ou macOS com Python 3.10 ou mais recente
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r athena-newtab/host/requirements.txt
+.venv/bin/python athena-newtab/host/install_gecko.py
 ```
 
----
+No Windows com Python 3.10 ou mais recente, em PowerShell
 
-## Como participar
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r athena-newtab\host\requirements.txt
+.\.venv\Scripts\python.exe athena-newtab\host\install_gecko.py
+```
 
-O projeto é aberto para todos os estudantes que queiram testar, sugerir ideias ou programar novas funções:
+A compilação local também requer `pdflatex` no PATH e os pacotes TeX usados na fórmula. Compile somente entradas confiáveis. O registro aponta para o Python e o script locais. Se mudar a pasta, execute o instalador novamente. Derivados e instalações isoladas, como Flatpak ou Snap, podem exigir suporte próprio a [Native Messaging](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging). Use `--directory` apenas quando o navegador indicar outra pasta para os manifestos.
 
-- **Discussions:** tire dúvidas, compartilhe ideias ou sugira recursos novos.
-- **Issues:** reporte bugs ou problemas encontrados ao testar.
-- **Pull Requests:** veja as orientações curtas em [CONTRIBUTING.md](CONTRIBUTING.md).
+Para remover o auxiliar, apague o manifesto e o inicializador indicados pelo instalador. No Windows, remova também a chave `HKCU\Software\Mozilla\NativeMessagingHosts\com.athena.yt_downloader` se ainda apontar para esse manifesto.
 
----
+## Como o projeto está organizado
 
-## Licença
+- `athena-newtab/manifest.json` contém a configuração comum e o service worker usado no Chromium. O empacotador substitui o campo de segundo plano por `background.scripts`, remove `incognito` e incorpora `manifests/firefox.json` no pacote Gecko.
+- `athena-newtab/scripts/`, `styles/`, `data/` e `vendor/` contêm a interface, os mecanismos de estudo, o acervo e as dependências. A camada de armazenamento e o processo de segundo plano selecionam a API disponível no navegador.
+- `athena-newtab/host/` contém os auxiliares opcionais. Eles ficam fora dos pacotes da extensão. O instalador Gecko lê o ID de `manifests/firefox.json`.
+- `nocturne-study-theme/` reúne o tema Chromium e os ícones comuns. O esquema de cores para Gecko fica em `manifests/nocturne-firefox.json`.
+- `empacotar.py` usa a biblioteca padrão do Python. Ele verifica a integridade dos arquivos compactados e os caminhos de ícones, scripts de segundo plano, painel e nova aba.
 
-Distribuído sob a licença **GNU General Public License v3.0 (GPLv3)** — veja o arquivo [LICENSE](LICENSE).
+## Compatibilidade verificada
 
-Você pode usar, estudar, modificar e redistribuir este projeto livremente, desde que mantenha os créditos e publique qualquer versão derivada sob a **mesma licença GPLv3**.
+Em Linux, os testes em perfis temporários cobriram Chrome for Testing 161 (Chromium), Firefox 162 e LibreWolf 162. Incluíram consulta a léxicos e dicionário, OCR, Gênesis 1, lógica, carregamento do MathJax, gravação de nota, grupos do painel e permissão de histórico desativada. Veja [como reproduzir](tests/README.md). Os demais navegadores e a integração externa de mídia e TeX precisam de verificação própria.
+
+O código mantém a [GPLv3](LICENSE). Consulte os [créditos](CREDITOS.txt) e o [guia de contribuição](CONTRIBUTING.md).

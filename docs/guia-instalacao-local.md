@@ -1,4 +1,6 @@
-# Guia de Instalação Local (Passo a Passo)
+# Chromium no Windows
+
+Para Firefox ou LibreWolf, siga o [guia de instalação Gecko](../README.md#firefox-e-librewolf). O instalador PowerShell desta página é específico para Chrome, Edge e Brave.
 
 Este guia foi escrito pensando em quem **não** tem intimidade com terminal ou programação. Se você só quer usar os dicionários, a Bíblia, os léxicos, a Gramática Latina, a lógica e o LaTeX instantâneo, **só precisa da Parte 1**.
 

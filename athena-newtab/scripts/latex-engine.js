@@ -198,7 +198,7 @@ window.AthenaLatex = (() => {
       return { ...miktexCache.get(key), cached: true };
     }
     if (typeof chrome === "undefined" || !chrome.runtime?.sendMessage) {
-      return { ok: false, hostMissing: true, error: "Abra via extensão instalada no Chrome." };
+      return { ok: false, hostMissing: true, error: "Abra via extensão instalada no navegador." };
     }
     const resp = await new Promise((resolve) => {
       chrome.runtime.sendMessage(

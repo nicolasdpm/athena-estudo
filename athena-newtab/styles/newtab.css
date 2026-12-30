@@ -2144,3 +2144,9 @@ body.is-focus-mode .brand-pill {
     grid-template-columns: 1fr;
   }
 }
+
+.lex-page { width: min(44rem, 86vw); max-height: 78vh; padding: 1.6rem; background: #141821; color: #eee9df; border: 1px solid #876c3d; border-radius: 14px; }
+.lex-page::backdrop { background: #000a; }
+.lex-page button { float: right; }
+.lex-page h3 { color: #e4bf78; margin: 0 0 1rem; }
+.lex-page p { white-space: pre-wrap; overflow-wrap: anywhere; font: 1.1rem/1.65 Georgia, serif; }

@@ -11,7 +11,7 @@ Toda ajuda para melhorar o **Athena Estudo** é bem-vinda — desde correções 
    git checkout -b feat/nome-da-melhoria
    ```
 4. Faça suas alterações mantendo o código simples, legível e sem dependências desnecessárias.
-5. Teste carregando a pasta `athena-newtab` em `chrome://extensions` (e recarregando o card após editar).
+5. Gere os pacotes com `python3 empacotar.py`. Se a mudança afetar o código compartilhado, siga o [roteiro de testes](tests/README.md) em Chromium e Gecko. Registre os navegadores e as versões testadas.
 6. Abra um **Pull Request** explicando de forma objetiva o que mudou e como testar.
 
 ## Regras importantes

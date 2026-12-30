@@ -1,46 +1,8 @@
 /* Athena Estudo — Structured Scholastic & Philosophical PDF Lexicons Engine */
 window.AthenaLexiconEngine = (function () {
-  const PDF_DIR_KEY = "athena_lex_pdf_dir";
-  let pdfBaseUriCache = "";
   let metaCache = null;
   let entriesCache = null;
   const pageCache = new Map();
-
-  function normalizePdfBaseUri(rawInput) {
-    let raw = String(rawInput || "").trim().replace(/^["']|["']$/g, "");
-    if (!raw) return "";
-    if (/^file:\/\//i.test(raw)) {
-      return raw.endsWith("/") ? raw : `${raw}/`;
-    }
-    const slashed = raw.replace(/\\/g, "/").replace(/\/+$/, "");
-    const encoded = slashed
-      .split("/")
-      .map((seg, i) => (i === 0 && /^[a-zA-Z]:$/.test(seg) ? seg : encodeURIComponent(seg)))
-      .join("/");
-    const prefix = encoded.startsWith("/") ? "file://" : "file:///";
-    return `${prefix}${encoded}/`;
-  }
-
-  async function getPdfBaseUri() {
-    if (pdfBaseUriCache) return pdfBaseUriCache;
-    if (typeof chrome !== "undefined" && chrome.storage?.local) {
-      const stored = await chrome.storage.local.get([PDF_DIR_KEY]).catch(() => ({}));
-      if (stored?.[PDF_DIR_KEY]) {
-        pdfBaseUriCache = normalizePdfBaseUri(stored[PDF_DIR_KEY]);
-      }
-    }
-    return pdfBaseUriCache;
-  }
-
-  async function savePdfBaseUri(rawInput) {
-    const uri = normalizePdfBaseUri(rawInput);
-    if (!uri) return "";
-    pdfBaseUriCache = uri;
-    if (typeof chrome !== "undefined" && chrome.storage?.local) {
-      await chrome.storage.local.set({ [PDF_DIR_KEY]: uri }).catch(() => {});
-    }
-    return uri;
-  }
 
   function foldLatin(str) {
     return (str || "")
@@ -201,29 +163,12 @@ window.AthenaLexiconEngine = (function () {
     };
   }
 
-  function buildPdfPageUrl(file, page, baseUri = pdfBaseUriCache) {
-    if (!baseUri) return "";
-    return `${baseUri}${encodeURIComponent(file)}#page=${page}`;
+  async function readPage(bookId, number) {
+    const { meta } = await ensureCoreLoaded();
+    if (!meta.some(b => b.id === bookId)) return "";
+    const pages = await loadBookPages(bookId);
+    return pages.find(p => Number(p.p) === Number(number))?.x || "";
   }
 
-  async function openPdfPage(file, page) {
-    let baseUri = await getPdfBaseUri();
-    if (!baseUri) {
-      const input = window.prompt(
-        "Opcional: informe o caminho local da pasta com os PDFs dos léxicos (ex.: C:\\Livros\\Lexicos). O texto completo já está indexado offline na extensão:",
-        ""
-      );
-      if (!input || !input.trim()) return;
-      baseUri = await savePdfBaseUri(input);
-      if (!baseUri) return;
-    }
-    const url = buildPdfPageUrl(file, page, baseUri);
-    if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.create) {
-      chrome.tabs.create({ url });
-    } else {
-      window.open(url, "_blank", "noopener");
-    }
-  }
-
-  return { ensureCoreLoaded, getIndex, search, buildPdfPageUrl, openPdfPage, savePdfBaseUri };
+  return { ensureCoreLoaded, getIndex, search, readPage };
 })();

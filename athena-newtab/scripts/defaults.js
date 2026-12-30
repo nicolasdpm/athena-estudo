@@ -578,11 +578,11 @@ window.ATHENA_DEFAULTS = {
     showPomodoro: true,
     focusMode: false,
     tileSize: "normal",
-    iconStyle: "favicon",
+    iconStyle: "monogram",
     activeGroupId: "escolastica",
     searchEngineId: "google",
     focusBlockEnabled: false,
-    stripSearchHistory: true
+    stripSearchHistory: false
   },
 
   todos: [

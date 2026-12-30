@@ -1,0 +1,7 @@
+Athena Estudo e Nocturne Study
+Projeto original de nicolasdpm e colaboradores
+https://github.com/nicolasdpm/athena-estudo
+Revisão de origem 6e72865373066b43287a9e6850eb1a02d312ab7e
+Adaptação independente para Firefox e derivados, 29 de dezembro de 2026.
+Código do projeto sob GNU GPL v3. Ver LICENSE.
+Os materiais incorporados e as dependências mantêm seus respectivos créditos e licenças.

@@ -1,4 +1,4 @@
-"""Chrome Native Messaging Host for Athena Estudo (YouTube MP4/MP3 + Local MiKTeX LaTeX)."""
+"""Native Messaging Host for Athena Estudo (YouTube MP4/MP3 + Local MiKTeX LaTeX)."""
 import base64
 import hashlib
 import io
@@ -594,13 +594,17 @@ def main():
             elif action == "download":
                 handle_download(req)
             elif action == "open_folder":
-                fp = Path(req.get("filePath") or "")
+                fp = Path(req.get("filePath") or "").resolve()
                 if os.name == "nt":
-                    import subprocess
-                    if fp.exists():
+                    if fp.is_file():
                         subprocess.Popen(["explorer", "/select,", str(fp)])
                     else:
                         subprocess.Popen(["explorer", str(get_downloads_dir())])
+                else:
+                    directory = fp.parent if fp.is_file() else get_downloads_dir()
+                    opener = "open" if sys.platform == "darwin" else "xdg-open"
+                    subprocess.Popen([opener, str(directory)], stdout=subprocess.DEVNULL,
+                                     stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
                 send_msg({"type": "open_folder_result", "ok": True})
             elif action == "latex_status":
                 fitz_ok = False

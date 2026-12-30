@@ -4,12 +4,13 @@
 
 ## Como testar
 
-1. Carregar/atualizar `athena-newtab` em `chrome://extensions`.
+1. Gerar os pacotes com `python3 empacotar.py` e seguir o roteiro de `tests/README.md`.
 2. ...
 
 ## Checklist
 
-- [ ] Testado localmente no navegador (Chrome, Brave ou Edge)
+- [ ] Testado em Chromium ou limitação registrada
+- [ ] Testado em Gecko ou limitação registrada
 - [ ] Sem caminhos pessoais, IDs locais ou arquivos de configuração privada
 - [ ] Sem PDFs ou bancos de dados grandes adicionados
 - [ ] De acordo com a licença GNU GPLv3
