@@ -40,7 +40,7 @@
       return "";
     }
     try {
-      const results = await chrome.scripting.executeScript({
+      const results = await webext.scripting.executeScript({
         target: { tabId: currentTab.id },
         func: () => (window.getSelection ? window.getSelection().toString().trim() : "")
       });
@@ -88,7 +88,7 @@
 
     if (currentTab.id && /^https?:\/\//i.test(currentTab.url)) {
       try {
-        const results = await chrome.scripting.executeScript({
+        const results = await webext.scripting.executeScript({
           target: { tabId: currentTab.id },
           func: () => ({
             title: (document.title || "Sem título").trim(),
@@ -129,19 +129,19 @@
       return;
     }
     if (!/^https?:\/\//i.test(currentTab.url || "")) {
-      setStatus("Páginas internas do Chrome não permitem filtro.");
+      setStatus("Páginas internas do navegador não permitem filtro.");
       return;
     }
 
     try {
-      await chrome.scripting.removeCSS({ target: { tabId: currentTab.id }, css: READER_DARK_CSS }).catch(() => {});
-      await chrome.scripting.removeCSS({ target: { tabId: currentTab.id }, css: READER_SEPIA_CSS }).catch(() => {});
+      await webext.scripting.removeCSS({ target: { tabId: currentTab.id }, css: READER_DARK_CSS }).catch(() => {});
+      await webext.scripting.removeCSS({ target: { tabId: currentTab.id }, css: READER_SEPIA_CSS }).catch(() => {});
 
       if (mode === "dark") {
-        await chrome.scripting.insertCSS({ target: { tabId: currentTab.id }, css: READER_DARK_CSS });
+        await webext.scripting.insertCSS({ target: { tabId: currentTab.id }, css: READER_DARK_CSS });
         setStatus("Modo leitura escuro ativado.");
       } else if (mode === "sepia") {
-        await chrome.scripting.insertCSS({ target: { tabId: currentTab.id }, css: READER_SEPIA_CSS });
+        await webext.scripting.insertCSS({ target: { tabId: currentTab.id }, css: READER_SEPIA_CSS });
         setStatus("Modo leitura sépia ativado.");
       } else {
         setStatus("Visual original restaurado.");
@@ -511,9 +511,22 @@
   }
 
   async function triggerTextDownload(filename, content) {
-    if (chrome.downloads?.download) {
-      const dataUrl = `data:text/plain;charset=utf-8,${encodeURIComponent(content)}`;
-      await chrome.downloads.download({ url: dataUrl, filename, saveAs: false });
+    const isGecko = Boolean(
+      typeof chrome !== "undefined" && chrome.runtime?.getManifest?.()?.browser_specific_settings?.gecko
+    );
+    if (typeof webext !== "undefined" && webext.downloads?.download) {
+      if (!isGecko) {
+        const dataUrl = `data:text/plain;charset=utf-8,${encodeURIComponent(content)}`;
+        await webext.downloads.download({ url: dataUrl, filename, saveAs: false });
+        return;
+      }
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      try {
+        await webext.downloads.download({ url: blobUrl, filename, saveAs: false });
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+      }
       return;
     }
     const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
@@ -537,7 +550,7 @@
     sel.innerHTML = "<option>Carregando legendas...</option>";
 
     try {
-      const res = await chrome.scripting.executeScript({
+      const res = await webext.scripting.executeScript({
         target: { tabId: currentTab.id },
         world: "MAIN",
         func: ytFetchTracksInPage
@@ -601,7 +614,7 @@
         }
         const trackLabel = sel.options[sel.selectedIndex]?.textContent || "Transcrição";
         setStatus(`Extraindo: ${trackLabel}...`);
-        const cuesRes = await chrome.scripting.executeScript({
+        const cuesRes = await webext.scripting.executeScript({
           target: { tabId: currentTab.id },
           world: "MAIN",
           func: ytFetchCuesInPage,
@@ -762,18 +775,25 @@
     }
 
     function savePrefs() {
-      chrome.storage.local.set({
+      webext.storage.local.set({
         [YT_PREF_KEY]: { format: fmtSel.value, quality: qualSel.value, compatH264: compatCb.checked }
       }).catch(() => {});
     }
 
     function showSetupPrompt() {
       setupBox.style.display = "flex";
-      const extId = chrome.runtime?.id || "";
       copyCmdBtn.onclick = async () => {
-        const cmd = `powershell -ExecutionPolicy Bypass -File ".\\athena-newtab\\host\\install_host.ps1" -ExtensionId "${extId}"`;
+        const { os } = await webext.runtime.getPlatformInfo();
+        const gecko = Boolean(chrome.runtime.getManifest().browser_specific_settings?.gecko);
+        if (!gecko && os !== "win") {
+          setStatus("Para o auxiliar Chromium neste sistema, consulte o README.");
+          return;
+        }
+        const cmd = gecko
+          ? (os === "win" ? "py -3" : "python3") + " athena-newtab/host/install_gecko.py"
+          : `powershell -ExecutionPolicy Bypass -File ".\\athena-newtab\\host\\install_host.ps1" -ExtensionId "${chrome.runtime.id}"`;
         await copyTextSafely(cmd);
-        setStatus("Comando copiado! Rode no PowerShell dentro da pasta do projeto.");
+        setStatus("Comando copiado! Rode na raiz do projeto com as dependências instaladas.");
       };
     }
 
@@ -905,8 +925,8 @@
       groupSelect.appendChild(opt);
     });
 
-    if (typeof chrome !== "undefined" && chrome.tabs) {
-      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (typeof webext !== "undefined" && webext.tabs) {
+      const tabs = await webext.tabs.query({ active: true, currentWindow: true });
       currentTab = tabs[0] || null;
       if (currentTab?.title) titleInput.value = currentTab.title.slice(0, 32);
       if (currentTab?.url && /^https?:\/\//i.test(currentTab.url)) {
@@ -926,10 +946,10 @@
     }
 
     function openInCurrentWindow(url) {
-      if (chrome?.tabs) {
+      if (typeof webext !== "undefined" && webext.tabs) {
         const opts = { url };
         if (currentTab?.windowId !== undefined) opts.windowId = currentTab.windowId;
-        chrome.tabs.create(opts);
+        webext.tabs.create(opts);
       } else {
         window.open(url, "_blank", "noopener");
       }
@@ -998,6 +1018,11 @@
       if (!currentHost) {
         autoDarkCb.checked = false;
         setStatus("Abra um site http/https para ativar o Auto-Escuro.");
+        return;
+      }
+      if (autoDarkCb.checked && !(await AthenaSites.grant([currentHost]))) {
+        autoDarkCb.checked = false;
+        setStatus("Sem permissão para aplicar o tema automaticamente.");
         return;
       }
       const latest = await Storage.load();

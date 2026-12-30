@@ -8,23 +8,30 @@ As Partes 2 e 3 são **opcionais**.
 
 ## Parte 1 — Instalar a extensão e o tema
 
-1. Na página do repositório no GitHub, clique no botão verde **Code** e depois em **Download ZIP**.
-2. Extraia o arquivo baixado para uma pasta fácil de achar e que você não vai apagar — por exemplo: `C:\AthenaEstudo`.
+### No Chrome, Brave ou Edge (Chromium)
+
+1. Na página **Releases** do GitHub, baixe `Athena-Chromium.zip` (ou clique em **Code → Download ZIP** para o código-fonte completo).
+2. Extraia o arquivo baixado para uma pasta fixa que você não vai apagar — por exemplo: `C:\AthenaEstudo`.
 3. Abra seu navegador (Chrome, Brave ou Edge) e digite na barra de endereços:
    ```text
    chrome://extensions
    ```
    *(No Edge funciona `edge://extensions`; no Brave, `brave://extensions`.)*
 4. Ative a chave **Modo do desenvolvedor** no canto superior direito.
-5. Clique em **Carregar sem compactação** e escolha a pasta:
+5. Clique em **Carregar sem compactação** e escolha a pasta extraída (ou `C:\AthenaEstudo\athena-newtab` se baixou o código-fonte).
+6. *(Opcional)* Repita o procedimento para o tema escuro (`Nocturne-Chromium.zip` ou `C:\AthenaEstudo\nocturne-study-theme`).
+
+### No Firefox ou LibreWolf (Gecko)
+
+1. Na página **Releases** do GitHub, baixe `Athena-Firefox.xpi` (ou, se baixou o código-fonte, rode `python empacotar.py` na raiz para gerar os arquivos em `dist/`).
+2. Digite na barra de endereços:
    ```text
-   C:\AthenaEstudo\athena-newtab
+   about:debugging#/runtime/this-firefox
    ```
-6. *(Opcional)* Clique em **Carregar sem compactação** de novo e escolha:
-   ```text
-   C:\AthenaEstudo\nocturne-study-theme
-   ```
-   para aplicar o tema escuro na barra de abas.
+3. Clique em **Carregar extensão temporária** e escolha o arquivo `Athena-Firefox.xpi`.
+4. *(Opcional)* Repita com `Nocturne-Firefox.xpi` para o tema escuro.
+
+> **Lembrete:** enquanto o `.xpi` não for assinado pela Mozilla, o Firefox remove a extensão temporária quando você fecha o navegador. Guarde suas notas com **Configurações → Exportar .json** (e **Baixar .md** no caderno).
 
 Abra uma **nova guia**. Tudo já deve funcionar offline na hora.
 
@@ -50,11 +57,17 @@ Por padrão, o navegador não consegue rodar `yt-dlp` ou `FFmpeg` sozinho. Para 
    ```powershell
    pip install -r .\athena-newtab\host\requirements.txt
    ```
-5. **Registre o host local** substituindo `<SEU_ID>` pelo código copiado no passo 2:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File .\athena-newtab\host\install_host.ps1 -ExtensionId "<SEU_ID>"
-   ```
-6. Volte em `chrome://extensions` e clique no ícone **Atualizar (`↻`)** no card da extensão.
+5. **Registre o host local:**
+   - **No Chrome, Brave ou Edge (Windows):** substitua `<SEU_ID>` pelo código copiado no passo 2:
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\athena-newtab\host\install_host.ps1 -ExtensionId "<SEU_ID>"
+     ```
+   - **No Firefox ou LibreWolf (Windows, Linux ou macOS):** rode:
+     ```powershell
+     py -3 .\athena-newtab\host\install_gecko.py
+     ```
+     *(No Linux/macOS, use `python3 athena-newtab/host/install_gecko.py`.)*
+6. Recarregue a extensão no navegador (`chrome://extensions` → **Atualizar (`↻`)**, ou recarregue em `about:debugging`).
 
 Pronto: ao abrir um vídeo no YouTube e clicar no ícone da extensão, o painel de download em MP4/MP3 deve funcionar.
 
@@ -78,4 +91,4 @@ Só faça esta parte se quiser usar pacotes TeX avançados como `tikz`, `tikz-cd
 - **A extensão sumiu depois que reiniciei ou movi a pasta:** não apague nem mova `C:\AthenaEstudo`. Se mover, remova a antiga em `chrome://extensions` e carregue de novo no novo caminho.
 - **"Host local não conectado":** rode novamente o comando do passo 5 da Parte 2 usando o ID exato exibido em `chrome://extensions` e depois clique em **Atualizar (`↻`)**.
 - **Quero atualizar para uma versão nova:** baixe a nova versão, substitua os arquivos na pasta `C:\AthenaEstudo` e clique em **Atualizar (`↻`)** em `chrome://extensions`.
-- **Links "Abrir PDF p. N" nos léxicos:** o texto dos 6 léxicos já está indexado offline. Se você tiver os PDFs originais no seu computador, na primeira vez que clicar em *Abrir PDF* a extensão vai perguntar o caminho da pasta onde eles estão salvos.
+- **Links nos léxicos:** o botão **Ler texto p. N** abre a transcrição OCR direto na extensão, sem precisar dos PDFs. Se você tiver os PDFs originais no computador, clique em **PDF** — na primeira vez a extensão pergunta o caminho da pasta onde eles estão salvos.

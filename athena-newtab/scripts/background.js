@@ -1,4 +1,6 @@
-/* Athena Estudo — MV3 Background Service Worker (Context Menus, Omnibox, Auto-Dark & Focus Guard) */
+// Promise APIs in Firefox and Chromium MV3. Callbacks use chrome.* on both.
+const webext = globalThis.browser ?? globalThis.chrome;
+/* Athena Estudo — MV3 background (Context Menus, Omnibox, Auto-Dark & Focus Guard) */
 const STORAGE_KEY = "athena_estudo_state_v3";
 
 const READER_DARK_CSS = `
@@ -12,14 +14,14 @@ const READER_DARK_CSS = `
 `;
 
 async function getState() {
-  const res = await chrome.storage.local.get([STORAGE_KEY]);
+  const res = await webext.storage.local.get([STORAGE_KEY]);
   return res[STORAGE_KEY] || {};
 }
 
 async function patchState(mutator) {
   const st = await getState();
   mutator(st);
-  await chrome.storage.local.set({ [STORAGE_KEY]: st });
+  await webext.storage.local.set({ [STORAGE_KEY]: st });
   return st;
 }
 
@@ -49,10 +51,11 @@ function setupContextMenus() {
 
 function setupOmniboxSuggestion() {
   try {
-    const res = chrome.omnibox.setDefaultSuggestion({
-      description:
-        "Athena: use <match>dic [termo]</match>, <match>lex [termo]</match>, <match>log [palavra]</match>, <match>sep [tema]</match>, <match>gh [repo]</match> ou <match>note [texto]</match>"
-    });
+    const isChromiumSw = Boolean(chrome.runtime.getManifest().background?.service_worker);
+    const description = isChromiumSw
+      ? "Athena: use <match>dic [termo]</match>, <match>lex [termo]</match>, <match>log [palavra]</match>, <match>sep [tema]</match>, <match>gh [repo]</match> ou <match>note [texto]</match>"
+      : "Athena: use dic [termo], lex [termo], log [palavra], sep [tema], gh [repo] ou note [texto]";
+    const res = chrome.omnibox.setDefaultSuggestion({ description });
     if (res && typeof res.catch === "function") res.catch(() => {});
   } catch {
     // Ignore omnibox init errors
@@ -167,7 +170,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   };
 
   if (info.menuItemId === "athena_logeion" && selected) {
-    chrome.tabs.create(createOpts(`https://logeion.uchicago.edu/${encodeURIComponent(selected)}`));
+    webext.tabs.create(createOpts(`https://logeion.uchicago.edu/${encodeURIComponent(selected)}`));
     return;
   }
 
@@ -177,14 +180,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       : /[\u0370-\u03ff\u1f00-\u1fff]/.test(selected)
       ? "grc"
       : "lat";
-    chrome.tabs.create(
+    webext.tabs.create(
       createOpts(chrome.runtime.getURL(`newtab.html?dict=${encodeURIComponent(selected)}&lang=${autoLang}`))
     );
     return;
   }
 
   if (info.menuItemId === "athena_lexicon" && selected) {
-    chrome.tabs.create(createOpts(chrome.runtime.getURL(`newtab.html?lex=${encodeURIComponent(selected)}`)));
+    webext.tabs.create(createOpts(chrome.runtime.getURL(`newtab.html?lex=${encodeURIComponent(selected)}`)));
     return;
   }
 
@@ -196,7 +199,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       st.notes = (st.notes ? String(st.notes).trimEnd() + "\n\n" : "") + entry;
     });
     if (tab?.id && /^https?:\/\//i.test(url)) {
-      chrome.scripting.executeScript({
+      webext.scripting.executeScript({
         target: { tabId: tab.id },
         func: showPageToast,
         args: ["Athena: citação salva no Caderno!"]
@@ -208,7 +211,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if ((info.menuItemId === "athena_bibtex" || info.menuItemId === "athena_abnt") && tab?.id) {
     const fmt = info.menuItemId === "athena_bibtex" ? "bibtex" : "abnt";
     if (/^https?:\/\//i.test(tab.url || "")) {
-      chrome.scripting.executeScript({
+      webext.scripting.executeScript({
         target: { tabId: tab.id },
         func: copyFormattedCitationInPage,
         args: [fmt]
@@ -217,7 +220,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
-/* Omnibox: `at` + Tab (Chrome requires valid XML in description) */
+/* Omnibox: `at` + Tab (Chromium supports XML <match>; Firefox displays plain text) */
 function escapeXml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
@@ -230,15 +233,16 @@ function escapeXml(str) {
 chrome.omnibox.onInputChanged.addListener((text, suggest) => {
   const q = text.trim();
   if (!q) return;
-  const safeQ = escapeXml(q);
+  const isChromiumSw = Boolean(chrome.runtime.getManifest().background?.service_worker);
+  const tag = isChromiumSw ? `<match>${escapeXml(q)}</match>` : q;
   suggest([
-    { content: `dic ${q}`, description: `Consultar <match>${safeQ}</match> no Dicionário (7 línguas)` },
-    { content: `lex ${q}`, description: `Buscar <match>${safeQ}</match> nos Léxicos Escolásticos (PDFs)` },
-    { content: `log ${q}`, description: `Consultar <match>${safeQ}</match> no Logeion (Latim/Grego)` },
-    { content: `sep ${q}`, description: `Pesquisar <match>${safeQ}</match> na Stanford SEP` },
-    { content: `phil ${q}`, description: `Pesquisar <match>${safeQ}</match> no PhilPapers` },
-    { content: `gh ${q}`, description: `Pesquisar <match>${safeQ}</match> no GitHub` },
-    { content: `note ${q}`, description: `Salvar <match>${safeQ}</match> direto no Caderno Athena` }
+    { content: `dic ${q}`, description: `Consultar ${tag} no Dicionário (7 línguas)` },
+    { content: `lex ${q}`, description: `Buscar ${tag} nos Léxicos Escolásticos` },
+    { content: `log ${q}`, description: `Consultar ${tag} no Logeion (Latim/Grego)` },
+    { content: `sep ${q}`, description: `Pesquisar ${tag} na Stanford SEP` },
+    { content: `phil ${q}`, description: `Pesquisar ${tag} no PhilPapers` },
+    { content: `gh ${q}`, description: `Pesquisar ${tag} no GitHub` },
+    { content: `note ${q}`, description: `Salvar ${tag} direto no Caderno Athena` }
   ]);
 });
 
@@ -272,9 +276,9 @@ chrome.omnibox.onInputEntered.addListener(async (text, disposition) => {
   }
 
   if (disposition === "currentTab") {
-    chrome.tabs.update({ url: targetUrl });
+    webext.tabs.update({ url: targetUrl });
   } else {
-    chrome.tabs.create({ url: targetUrl });
+    webext.tabs.create({ url: targetUrl });
   }
 });
 
@@ -359,29 +363,29 @@ const YT_JOB_KEY = "athena_yt_media_job_v1";
 let activeYtPort = null;
 
 function isHostMissingError(msg) {
-  return /specified native messaging host not found|native host has exited|forbidden/i.test(String(msg || ""));
+  return /no such native application|native application.*not found|specified native messaging host not found|native host has exited|forbidden/i.test(String(msg || ""));
 }
 
 async function saveYtJob(job) {
   const payload = { ...job, updatedAt: Date.now() };
-  await chrome.storage.local.set({ [YT_JOB_KEY]: payload }).catch(() => {});
+  await webext.storage.local.set({ [YT_JOB_KEY]: payload }).catch(() => {});
   try {
     if (job.status === "running") {
-      await chrome.action.setBadgeBackgroundColor({ color: "#d4a853" });
-      await chrome.action.setBadgeText({ text: job.percent > 0 ? `${job.percent}%` : "..." });
+      await webext.action.setBadgeBackgroundColor({ color: "#d4a853" });
+      await webext.action.setBadgeText({ text: job.percent > 0 ? `${job.percent}%` : "..." });
     } else if (job.status === "done") {
-      await chrome.action.setBadgeBackgroundColor({ color: "#22c55e" });
-      await chrome.action.setBadgeText({ text: "OK" });
-      setTimeout(() => { chrome.action.setBadgeText({ text: "" }).catch(() => {}); }, 6000);
+      await webext.action.setBadgeBackgroundColor({ color: "#22c55e" });
+      await webext.action.setBadgeText({ text: "OK" });
+      setTimeout(() => { webext.action.setBadgeText({ text: "" }).catch(() => {}); }, 6000);
     } else {
-      await chrome.action.setBadgeText({ text: "" });
+      await webext.action.setBadgeText({ text: "" });
     }
   } catch { /* ignore badge errors */ }
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg?.type === "ATHENA_CLOSE_SELF" && sender.tab?.id) {
-    chrome.tabs.remove(sender.tab.id).catch(() => {});
+    webext.tabs.remove(sender.tab.id).catch(() => {});
   } else if (msg?.type === "ATHENA_BYPASS_HOST" && msg.host) {
     patchState((st) => {
       if (!st.pomodoroState) st.pomodoroState = {};
@@ -389,11 +393,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       st.pomodoroState.bypassUntilByHost[msg.host] = Date.now() + 5 * 60 * 1000;
     });
   } else if (msg?.type === "ATHENA_PURGE_SEARCH_HISTORY") {
-    chrome.history
+    if (!webext.history) {
+      sendResponse({ error: "Permissão de histórico ausente." });
+      return;
+    }
+    webext.history
       .search({ text: "", maxResults: 5000, startTime: 0 })
       .then(async (items) => {
         const targets = items.filter((it) => it.url && isSearchQueryUrl(it.url));
-        await Promise.all(targets.map((it) => chrome.history.deleteUrl({ url: it.url }).catch(() => {})));
+        await Promise.all(targets.map((it) => webext.history.deleteUrl({ url: it.url }).catch(() => {})));
         sendResponse({ count: targets.length });
       })
       .catch(() => sendResponse({ count: 0 }));
@@ -517,7 +525,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       });
 
       port.onDisconnect.addListener(() => {
-        const err = chrome.runtime.lastError;
+        const err = port.error || chrome.runtime.lastError;
         if (!settled) {
           const msgText = err?.message || "Conexão com host local encerrada.";
           saveYtJob({
@@ -558,7 +566,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 });
 
 /* Auto-Dark per domain + Soft Focus Guard on tab updates */
-chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+webext.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status !== "complete" || !/^https?:\/\//i.test(tab.url || "")) return;
 
   let host = "";
@@ -572,7 +580,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   const darkDomains = Array.isArray(st.autoDarkDomains) ? st.autoDarkDomains : [];
   const matchesDark = darkDomains.some((d) => host === d || host.endsWith("." + d));
   if (matchesDark) {
-    chrome.scripting.insertCSS({ target: { tabId }, css: READER_DARK_CSS }).catch(() => {});
+    webext.scripting.insertCSS({ target: { tabId }, css: READER_DARK_CSS }).catch(() => {});
   }
 
   const focusEnabled = Boolean(st.settings?.focusBlockEnabled);
@@ -588,14 +596,14 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (Date.now() < bypassUntil) return;
 
   const minsLeft = Math.max(1, Math.ceil((pomo.endAt - Date.now()) / 60000));
-  chrome.scripting.executeScript({
+  webext.scripting.executeScript({
     target: { tabId },
     func: injectFocusGuardOverlay,
     args: [host, minsLeft]
   }).catch(() => {});
 });
 
-/* Auto-remove search engine query URLs from Chrome History when enabled */
+/* Auto-remove search engine query URLs from browser history when enabled */
 function isSearchQueryUrl(rawUrl) {
   let u;
   try {
@@ -624,10 +632,18 @@ function isSearchQueryUrl(rawUrl) {
   return false;
 }
 
-chrome.history.onVisited.addListener(async (item) => {
+async function onVisit(item) {
   if (!item?.url || !isSearchQueryUrl(item.url)) return;
   const st = await getState();
-  const enabled = st.settings?.stripSearchHistory !== false;
+  const enabled = st.settings?.stripSearchHistory === true;
   if (!enabled) return;
-  chrome.history.deleteUrl({ url: item.url }).catch(() => {});
-});
+  webext.history.deleteUrl({ url: item.url }).catch(() => {});
+}
+
+// Register only while the optional permission is present, including after restart.
+function listenHistory() {
+  const event = webext.history?.onVisited;
+  if (event && !event.hasListener(onVisit)) event.addListener(onVisit);
+}
+webext.permissions?.onAdded?.addListener(listenHistory);
+listenHistory();

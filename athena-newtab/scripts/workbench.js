@@ -88,10 +88,39 @@ window.AthenaWorkbench = (function () {
       const actions = document.createElement("div");
       actions.className = "drawer-actions-row";
 
+      const readTextBtn = document.createElement("button");
+      readTextBtn.type = "button";
+      readTextBtn.className = "mini-chip";
+      readTextBtn.dataset.action = "read-ocr";
+      readTextBtn.textContent = `Ler texto p. ${item.page}`;
+      readTextBtn.addEventListener("click", async () => {
+        const text = await LexEngine.readPage(item.bookId, item.page).catch(() => "");
+        if (!text) return showToast("Página indisponível no índice.");
+        const dialog = document.createElement("dialog");
+        dialog.className = "lex-page";
+        const heading = document.createElement("h3");
+        heading.textContent = `${item.bookShort} · p. ${item.page} · OCR`;
+        const close = document.createElement("button");
+        close.type = "button";
+        close.className = "mini-chip";
+        close.textContent = "Fechar";
+        close.onclick = () => dialog.close();
+        const body = document.createElement("p");
+        body.textContent = text;
+        dialog.append(close, heading, body);
+        dialog.addEventListener("click", (ev) => {
+          if (ev.target === dialog) dialog.close();
+        });
+        dialog.addEventListener("close", () => dialog.remove(), { once: true });
+        document.body.append(dialog);
+        dialog.showModal();
+      });
+
       const openPdfBtn = document.createElement("button");
       openPdfBtn.type = "button";
       openPdfBtn.className = "mini-chip";
-      openPdfBtn.textContent = `Abrir PDF p. ${item.page}`;
+      openPdfBtn.textContent = "PDF";
+      openPdfBtn.title = `Abrir PDF local na p. ${item.page} (opcional)`;
       openPdfBtn.addEventListener("click", () => {
         LexEngine.openPdfPage(item.file, item.page);
       });
@@ -105,6 +134,7 @@ window.AthenaWorkbench = (function () {
         showToast("Verbete enviado ao Caderno!");
       });
 
+      actions.appendChild(readTextBtn);
       actions.appendChild(openPdfBtn);
       actions.appendChild(addNoteBtn);
       head.appendChild(titleWrap);
@@ -152,7 +182,7 @@ window.AthenaWorkbench = (function () {
           lexIndexList.appendChild(btn);
         });
       } catch {
-        lexIndexList.textContent = "Abra via extensão instalada no Chrome.";
+        lexIndexList.textContent = "Abra via extensão instalada no navegador.";
       }
     }
 
@@ -179,7 +209,7 @@ window.AthenaWorkbench = (function () {
           lexStatus.textContent = `${meta.length} léxicos · ${entries.length} entradas estruturadas + texto completo.`;
         })
         .catch(() => {
-          lexStatus.textContent = "Abra via extensão instalada no Chrome para consultar os léxicos locais.";
+          lexStatus.textContent = "Abra via extensão instalada no navegador para consultar os léxicos locais.";
         });
     }
 
@@ -283,7 +313,7 @@ window.AthenaWorkbench = (function () {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "mini-chip";
-            btn.textContent = `Buscar "${q}" nos 6 Léxicos (PDFs) →`;
+            btn.textContent = `Buscar "${q}" nos 6 Léxicos →`;
             btn.addEventListener("click", () => {
               switchTab("lexicons");
               runLexSearch(q);
@@ -366,7 +396,7 @@ window.AthenaWorkbench = (function () {
           dictResults.appendChild(card);
         });
       } catch {
-        dictStatus.textContent = "Abra via extensão instalada no Chrome para consultar o dicionário offline.";
+        dictStatus.textContent = "Abra via extensão instalada no navegador para consultar o dicionário offline.";
       }
     }
 
@@ -535,7 +565,7 @@ window.AthenaWorkbench = (function () {
         bibleInitialized = true;
         await renderBibleChapter();
       } catch {
-        bibleStatus.textContent = "Abra via extensão instalada no Chrome para ler a Bíblia offline.";
+        bibleStatus.textContent = "Abra via extensão instalada no navegador para ler a Bíblia offline.";
       }
     }
 
@@ -1344,7 +1374,7 @@ window.AthenaWorkbench = (function () {
         renderNapLesson("L1");
       } catch {
         if (napStatus) {
-          napStatus.textContent = "Abra via extensão instalada no Chrome para consultar a Gramática do Napoleão offline.";
+          napStatus.textContent = "Abra via extensão instalada no navegador para consultar a Gramática do Napoleão offline.";
         }
       }
     }
@@ -1942,7 +1972,7 @@ window.AthenaWorkbench = (function () {
         });
         renderUrrBook();
       } catch {
-        if (urrBookList) urrBookList.textContent = "Abra via extensão instalada no Chrome para ler o compêndio.";
+        if (urrBookList) urrBookList.textContent = "Abra via extensão instalada no navegador para ler o compêndio.";
       }
     }
 
@@ -2025,8 +2055,8 @@ window.AthenaWorkbench = (function () {
     const LATEX_PREF_KEY = "athena_latex_prefs_v1";
 
     function saveLatexPrefs() {
-      if (typeof chrome !== "undefined" && chrome.storage?.local) {
-        chrome.storage.local
+      if (typeof webext !== "undefined" && webext.storage?.local) {
+        webext.storage.local
           .set({
             [LATEX_PREF_KEY]: {
               color: latexInkColor,
@@ -2106,7 +2136,7 @@ window.AthenaWorkbench = (function () {
       if (!res?.ok) {
         lastMiktexRender = null;
         const errTxt = res?.hostMissing
-          ? "Host local não conectado (recarregue a extensão ou execute host/install_host.ps1)."
+          ? "Auxiliar local desconectado. Consulte host/install_host.ps1 (Chromium) ou host/install_gecko.py (Firefox) no README."
           : res?.error || "Erro na compilação MiKTeX.";
         if (latexEngineStatus) latexEngineStatus.textContent = "Falha na compilação MiKTeX.";
         setLatexWarn(errTxt, false);

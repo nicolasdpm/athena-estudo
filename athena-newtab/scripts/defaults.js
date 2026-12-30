@@ -582,7 +582,7 @@ window.ATHENA_DEFAULTS = {
     activeGroupId: "escolastica",
     searchEngineId: "google",
     focusBlockEnabled: false,
-    stripSearchHistory: true
+    stripSearchHistory: false
   },
 
   todos: [

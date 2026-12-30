@@ -2144,3 +2144,35 @@ body.is-focus-mode .brand-pill {
     grid-template-columns: 1fr;
   }
 }
+
+dialog.lex-page {
+  width: min(44rem, 86vw);
+  max-height: 78vh;
+  padding: 1.5rem 1.6rem;
+  background: var(--bg-panel, #141821);
+  color: var(--text-primary, #eee9df);
+  border: 1px solid rgba(212, 168, 83, 0.55);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+dialog.lex-page::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+dialog.lex-page button {
+  float: right;
+}
+
+dialog.lex-page h3 {
+  color: var(--accent, #e4bf78);
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+}
+
+dialog.lex-page p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 1.05rem/1.65 Georgia, serif;
+  margin: 0;
+}

@@ -1,0 +1,39 @@
+{
+  "manifest_version": 2,
+  "name": "Nocturne Study — Tema Escuro",
+  "version": "1.0.0",
+  "description": "Tema escuro obsidiana com acentos em ouro suave, criado para leitura prolongada, filosofia e estudos.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "theme": {
+    "colors": {
+      "frame": "#0c0e13",
+      "frame_inactive": "#090b0f",
+      "toolbar": "#131720",
+      "tab_text": "#eee9df",
+      "tab_background_text": "#98a0b0",
+      "tab_selected": "#131720",
+      "tab_line": "#d4a853",
+      "toolbar_text": "#d8d3c8",
+      "toolbar_field": "#0d1017",
+      "toolbar_field_text": "#f0ece4",
+      "ntp_background": "#0c0e13",
+      "ntp_text": "#eee9df",
+      "icons": "#d4a853",
+      "button_background_hover": "#1c222e",
+      "popup": "#131720",
+      "popup_text": "#eee9df",
+      "popup_highlight": "#d4a853",
+      "popup_highlight_text": "#0c0e13"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nocturne-study@addons.athena-estudo"
+    }
+  }
+}

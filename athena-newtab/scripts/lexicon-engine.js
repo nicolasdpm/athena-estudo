@@ -225,5 +225,12 @@ window.AthenaLexiconEngine = (function () {
     }
   }
 
-  return { ensureCoreLoaded, getIndex, search, buildPdfPageUrl, openPdfPage, savePdfBaseUri };
+  async function readPage(bookId, number) {
+    const { meta } = await ensureCoreLoaded();
+    if (!meta.some((b) => b.id === bookId)) return "";
+    const pages = await loadBookPages(bookId);
+    return pages.find((p) => Number(p.p) === Number(number))?.x || "";
+  }
+
+  return { ensureCoreLoaded, getIndex, search, readPage, buildPdfPageUrl, openPdfPage, savePdfBaseUri };
 })();

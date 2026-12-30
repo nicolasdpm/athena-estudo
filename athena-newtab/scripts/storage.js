@@ -1,3 +1,5 @@
+// Promise APIs in Firefox and Chromium MV3. Callbacks use chrome.* on both.
+const webext = globalThis.browser ?? globalThis.chrome;
 /* Storage wrapper supporting chrome.storage.local with localStorage fallback */
 window.AthenaStorage = (function () {
   const STORAGE_KEY = "athena_estudo_state_v3";
@@ -102,3 +104,23 @@ window.AthenaStorage = (function () {
 
   return { load, save, reset, subscribe, cloneDefaults, mergeWithDefaults };
 })();
+
+// Automatic CSS and focus overlays need persistent access to the chosen sites.
+window.AthenaSites = {
+  valid(host) {
+    return Boolean(host) && /^[\p{L}\p{N}.-]+$/u.test(host) && !host.includes("..");
+  },
+  async grant(hosts) {
+    try {
+      if (!webext?.permissions?.request) return false;
+      if (!hosts.every((h) => this.valid(h))) return false;
+      const origins = hosts.flatMap((host) => {
+        const domain = new URL("https://" + host).hostname;
+        return ["https", "http"].map((protocol) => `${protocol}://*.${domain}/*`);
+      });
+      return await webext.permissions.request({ origins });
+    } catch {
+      return false;
+    }
+  }
+};

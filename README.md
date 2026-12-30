@@ -1,13 +1,13 @@
 # Athena Estudo
 
 ![Licença: GPLv3](https://img.shields.io/badge/licen%C3%A7a-GPLv3-blue.svg)
-![Pré-release](https://img.shields.io/badge/vers%C3%A3o-v0.9.0--beta.1-amber.svg)
-![Navegador](https://img.shields.io/badge/navegador-Chrome%20%7C%20Brave%20%7C%20Edge%20(MV3)-lightgrey.svg)
+![Pré-release](https://img.shields.io/badge/vers%C3%A3o-v0.10.0--beta.1-amber.svg)
+![Navegador](https://img.shields.io/badge/navegador-Chrome%20%7C%20Brave%20%7C%20Edge%20%7C%20Firefox%20%7C%20LibreWolf-lightgrey.svg)
 ![Offline](https://img.shields.io/badge/uso-offline--first-success.svg)
 
-Extensão **100% local e sem rastreamento** para Chrome, Brave e Edge, feita para todos os estudantes — especialmente de **Filosofia, Escolástica, Línguas Clássicas, Lógica, Matemática e Programação**.
+Extensão **local e sem rastreamento** para Chrome, Brave, Edge, Firefox e LibreWolf, feita para todos os estudantes — especialmente de **Filosofia, Escolástica, Línguas Clássicas, Lógica, Matemática e Programação**.
 
-> **Aviso de pré-release (`v0.9.0-beta.1`)**
+> **Aviso de pré-release (`v0.10.0-beta.1`)**
 >
 > Esta é uma versão **pré-release**, já totalmente utilizável no dia a dia, mas ainda em polimento. Sugestões, relatos de erro e *Pull Requests* são muito bem-vindos.
 >
@@ -20,7 +20,8 @@ Extensão **100% local e sem rastreamento** para Chrome, Brave e Edge, feita par
 ## O que ela faz
 
 - **Nova Guia limpa + Pomodoro + Mesas de Trabalho:** atalhos organizados por área (*Escolástica & Patrística*, *Latim, Grego & Humanismo*, *Filosofia Moderna*, *Matemática & Lógica*, *Programação & Dev*), timer Pomodoro e abertura de grupos de abas em um clique.
-- **Léxicos Escolásticos & Urráburu:** busca offline em 6 léxicos filosófico-teológicos (Signoriello, Lex. Philosophico-Theologicum, Zama Mellini, Chauvin, Goclenius e Index Latinorum) e navegação estruturada na *Logica* de Urráburu.
+- **Ícones configuráveis e privacidade por padrão:** escolha nas Configurações entre **ícones locais privados** (padrão, sem enviar sua lista de atalhos ao Google), **ícones online via Google** (opcional) ou **monogramas minimalistas**. A limpeza automática de histórico começa desativada e só pede permissão se você quiser ativar.
+- **Léxicos Escolásticos & Urráburu:** busca offline em 6 léxicos filosófico-teológicos (Signoriello, Lex. Philosophico-Theologicum, Zama Mellini, Chauvin, Goclenius e Index Latinorum) com **leitor OCR integrado** (`Ler texto p. N`), botão opcional para abrir seu **PDF local** e navegação estruturada na *Logica* de Urráburu.
 - **Grego Politônico, Latim & Gramática do Napoleão:** conversor Beta-Code, busca flexível (aceita transliteração como `ousia`), macrons latinos e a *Gramática Latina* de Napoleão Mendes de Almeida completa, com busca, índice analítico e tabelas.
 - **Dicionários offline (7 idiomas):** Latim, Grego, Hebraico, Italiano, Alemão, Francês e Português.
 - **Bíblia Poliglota (73 livros):** visualização lado a lado com transliteração fonética para o português em grego e hebraico.
@@ -34,24 +35,32 @@ Extensão **100% local e sem rastreamento** para Chrome, Brave e Edge, feita par
 
 Como boa parte de quem vai usar vem da filosofia — e estudante de filosofia só sabe filosofia, quando muito —, deixei tudo bem mastigado para ninguém sofrer instalando.
 
-### 1. Instalar a extensão (já funciona quase tudo na hora)
+### 1. Chrome, Brave e Edge (Chromium)
 
-1. Baixe o projeto clicando em **Code → Download ZIP** (ou use `git clone https://github.com/nicolasdpm/athena-estudo.git`).
-2. Extraia o ZIP em uma pasta fixa (por exemplo, `C:\AthenaEstudo`). Não apague nem mova essa pasta depois.
-3. No Chrome, Brave ou Edge, abra `chrome://extensions`.
-4. Ative o **Modo do desenvolvedor** (canto superior direito).
-5. Clique em **Carregar sem compactação** e selecione a pasta `athena-newtab`.
-6. *(Opcional)* Faça o mesmo para `nocturne-study-theme` se quiser o tema escuro na moldura do navegador.
+1. Baixe `Athena-Chromium.zip` na aba **Releases** (ou o código-fonte em **Code → Download ZIP**).
+2. Extraia em uma pasta fixa (por exemplo, `C:\AthenaEstudo`). Não apague nem mova essa pasta depois.
+3. Abra `chrome://extensions` (ou `brave://extensions` / `edge://extensions`) e ative o **Modo do desenvolvedor**.
+4. Clique em **Carregar sem compactação** e selecione a pasta extraída (ou `athena-newtab/`, se baixou o código-fonte).
+5. *(Opcional)* Faça o mesmo para `Nocturne-Chromium.zip` / `nocturne-study-theme/` se quiser o tema escuro na moldura do navegador.
 
-Pronto! A Nova Guia, os dicionários, a Bíblia, os léxicos, a Gramática Latina, a lógica, o LaTeX instantâneo e a transcrição do YouTube já funcionam **sem instalar mais nada**.
+### 2. Firefox e LibreWolf (Gecko)
 
-### 2. Extras locais opcionais (YouTube MP4/MP3 e MiKTeX Real)
+1. Baixe `Athena-Firefox.xpi` na aba **Releases** (ou gere os 4 pacotes localmente rodando `python empacotar.py`).
+2. Abra `about:debugging#/runtime/this-firefox` na barra de endereços.
+3. Clique em **Carregar extensão temporária** e selecione `Athena-Firefox.xpi`.
+4. *(Opcional)* Repita o procedimento com `Nocturne-Firefox.xpi` para o tema escuro.
+
+> **Nota para Firefox/LibreWolf:** como o `.xpi` ainda não é assinado pela Mozilla, a instalação temporária some ao reiniciar o navegador. Antes de guardar anotações importantes, faça backup em **Configurações → Exportar .json** (e do caderno em **Baixar .md**).
+
+Pronto! A Nova Guia, os dicionários, a Bíblia, os léxicos com OCR, a Gramática Latina, a lógica, o LaTeX instantâneo e a transcrição do YouTube já funcionam **sem instalar mais nada**.
+
+### 3. Extras locais opcionais (YouTube MP4/MP3 e MiKTeX Real)
 
 Para manter o repositório leve, programas externos não vêm empacotados aqui:
 
 - **LaTeX Instantâneo:** já funciona direto na extensão, sem MiKTeX.
 - **MiKTeX (opcional):** só é necessário se você quiser compilar pacotes TeX pesados (`tikz`, `tikz-cd`, `bussproofs`, `ebproof`, `forest`).
-- **YouTube MP4/MP3 e MiKTeX local:** dependem apenas do Python 3 e do script em `athena-newtab/host/`.
+- **YouTube MP4/MP3 e MiKTeX local:** dependem apenas do Python 3 e dos scripts em `athena-newtab/host/` (`install_host.ps1` para Chromium no Windows ou `install_gecko.py` para Firefox/LibreWolf).
 
 O passo a passo detalhado, feito para leigos, está em [docs/guia-instalacao-local.md](docs/guia-instalacao-local.md).
 
@@ -61,14 +70,17 @@ O passo a passo detalhado, feito para leigos, está em [docs/guia-instalacao-loc
 
 ```text
 athena-estudo/
-├── athena-newtab/          # Extensão principal (Manifest V3)
+├── athena-newtab/          # Extensão principal (Manifest V3 + código compartilhado)
 │   ├── data/               # Dicionários, Bíblia, léxicos, Urráburu e Gramática
 │   ├── host/               # Host local opcional (Python: YouTube + MiKTeX)
 │   ├── icons/              # Ícones da extensão
 │   ├── scripts/            # Lógica da extensão e motores offline
 │   ├── styles/             # Estilos (Nova Guia e Popup)
 │   └── vendor/             # MathJax 3 offline
-├── nocturne-study-theme/   # Tema escuro complementar para o navegador
+├── nocturne-study-theme/   # Tema escuro complementar para Chromium
+├── manifests/              # Manifestos específicos para Firefox/LibreWolf
+├── empacotar.py            # Gera pacotes Chromium (.zip) e Firefox (.xpi) em dist/
+├── tests/                  # Roteiro e scripts de teste automatizado
 ├── docs/                   # Guias de instalação e uso
 ├── extras/                 # Favoritos exportáveis de filosofia e estudos
 ├── .github/                # Templates de Issues e Pull Requests
@@ -85,6 +97,8 @@ O projeto é aberto para todos os estudantes que queiram testar, sugerir ideias 
 - **Discussions:** tire dúvidas, compartilhe ideias ou sugira recursos novos.
 - **Issues:** reporte bugs ou problemas encontrados ao testar.
 - **Pull Requests:** veja as orientações curtas em [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Agradecimento especial ao `@Nyzius` pela iniciativa do suporte a Firefox/LibreWolf, do empacotador multi-navegador e da leitura OCR das páginas dos léxicos.
 
 ---
 

@@ -293,7 +293,7 @@
       els.toggleFocusBlock.checked = Boolean(s.focusBlockEnabled);
     }
     if (els.toggleStripSearchHistory) {
-      els.toggleStripSearchHistory.checked = s.stripSearchHistory !== false;
+      els.toggleStripSearchHistory.checked = s.stripSearchHistory === true;
     }
   }
 
@@ -355,8 +355,8 @@
       openBtn.textContent = "Abrir Mesa";
       openBtn.addEventListener("click", () => {
         ws.urls.forEach((u) => {
-          if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.create) {
-            chrome.tabs.create({ url: u, active: false });
+          if (typeof webext !== "undefined" && webext.tabs?.create) {
+            webext.tabs.create({ url: u, active: false });
           } else {
             window.open(u, "_blank", "noopener");
           }
@@ -472,7 +472,7 @@
     els.groupTabsBar.appendChild(addGroupBtn);
   }
 
-  function buildTileVisual(item) {
+  function buildTileVisual(item, openTabs) {
     const tile = document.createElement("div");
     tile.className = "shortcut-tile";
     tile.style.setProperty("--tile-accent", item.color || "#d4a853");
@@ -481,8 +481,8 @@
     badge.className = "shortcut-badge";
     badge.textContent = item.badge || autoBadge(item.title);
 
-    const useFavicon = (state.settings.iconStyle || "favicon") === "favicon";
-    if (!useFavicon) {
+    const style = state.settings.iconStyle || "favicon";
+    if (style === "monogram") {
       tile.appendChild(badge);
       return tile;
     }
@@ -506,37 +506,83 @@
     img.alt = "";
     img.loading = "lazy";
 
-    const googleFavicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=128`;
+    const isGecko = Boolean(
+      typeof chrome !== "undefined" && chrome.runtime?.getManifest?.()?.browser_specific_settings?.gecko
+    );
     const chromeFavicon =
-      typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id
+      !isGecko && typeof chrome !== "undefined" && chrome.runtime?.id
         ? `${chrome.runtime.getURL("/_favicon/")}?pageUrl=${encodeURIComponent(item.url)}&size=64`
         : "";
 
-    let triedChromeFallback = false;
-    function fallbackOrMonogram() {
-      if (!triedChromeFallback && chromeFavicon) {
-        triedChromeFallback = true;
-        img.src = chromeFavicon;
-        return;
-      }
-      plate.remove();
-      tile.appendChild(badge);
-    }
-
-    img.addEventListener("error", fallbackOrMonogram);
-    img.addEventListener("load", () => {
-      // Google's 404 favicon fallback serves a generic 16x16 globe; replace with crisp monogram
-      if (!triedChromeFallback && img.naturalWidth > 0 && img.naturalWidth <= 16) {
-        fallbackOrMonogram();
-      } else if (triedChromeFallback && img.naturalWidth <= 16) {
+    if (style === "google") {
+      const googleFavicon = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=128`;
+      let triedChromeFallback = false;
+      function fallbackOrMonogram() {
+        if (!triedChromeFallback && chromeFavicon) {
+          triedChromeFallback = true;
+          img.src = chromeFavicon;
+          return;
+        }
         plate.remove();
         tile.appendChild(badge);
       }
-    });
 
-    img.src = googleFavicon;
-    plate.appendChild(img);
-    tile.appendChild(plate);
+      img.addEventListener("error", fallbackOrMonogram);
+      img.addEventListener("load", () => {
+        if (!triedChromeFallback && img.naturalWidth > 0 && img.naturalWidth <= 16) {
+          fallbackOrMonogram();
+        } else if (triedChromeFallback && img.naturalWidth <= 16) {
+          plate.remove();
+          tile.appendChild(badge);
+        }
+      });
+
+      img.src = googleFavicon;
+      plate.appendChild(img);
+      tile.appendChild(plate);
+      return tile;
+    }
+
+    // Default private local mode ("favicon"):
+    // - Chromium: strictly local /_favicon/ cache (never sends shortcuts to Google)
+    // - Gecko: local favIconUrl (data:image/) from open tabs in the current window
+    if (chromeFavicon) {
+      img.addEventListener("error", () => {
+        plate.remove();
+        tile.appendChild(badge);
+      });
+      img.addEventListener("load", () => {
+        if (img.naturalWidth <= 16) {
+          plate.remove();
+          tile.appendChild(badge);
+        }
+      });
+      img.src = chromeFavicon;
+      plate.appendChild(img);
+      tile.appendChild(plate);
+      return tile;
+    }
+
+    tile.appendChild(badge);
+    if (openTabs) {
+      openTabs
+        .then((tabs) => {
+          const tab = tabs.find((t) => {
+            if (!t.url || !t.favIconUrl?.startsWith("data:image/")) return false;
+            try {
+              return new URL(t.url).hostname === hostname;
+            } catch {
+              return false;
+            }
+          });
+          if (!tab) return;
+          img.onload = () => badge.replaceWith(plate);
+          img.onerror = () => plate.remove();
+          img.src = tab.favIconUrl;
+          plate.appendChild(img);
+        })
+        .catch(() => {});
+    }
     return tile;
   }
 
@@ -548,6 +594,15 @@
         : state.shortcuts.filter((s) => s.groupId === activeGroup);
 
     els.shortcutsGrid.innerHTML = "";
+    const style = state.settings.iconStyle || "favicon";
+    const isGecko = Boolean(
+      typeof chrome !== "undefined" && chrome.runtime?.getManifest?.()?.browser_specific_settings?.gecko
+    );
+    const hasChromeFavicon = !isGecko && typeof chrome !== "undefined" && Boolean(chrome.runtime?.id);
+    const openTabs =
+      !hasChromeFavicon && style === "favicon" && typeof webext !== "undefined" && webext.tabs?.query
+        ? webext.tabs.query({ currentWindow: true }).catch(() => [])
+        : null;
 
     visible.forEach((item) => {
       const card = document.createElement("a");
@@ -557,7 +612,7 @@
       card.dataset.id = item.id;
       card.title = `${item.title}\n${item.url}`;
 
-      const tile = buildTileVisual(item);
+      const tile = buildTileVisual(item, openTabs);
 
       const label = document.createElement("span");
       label.className = "shortcut-label";
@@ -958,8 +1013,8 @@
         const name = els.workspaceNameInput.value.trim();
         if (!name) return;
         let urls = [];
-        if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.query) {
-          const tabs = await chrome.tabs.query({ currentWindow: true });
+        if (typeof webext !== "undefined" && webext.tabs?.query) {
+          const tabs = await webext.tabs.query({ currentWindow: true });
           urls = tabs.map((t) => t.url).filter((u) => /^https?:\/\//i.test(u || ""));
         }
         if (!urls.length) {
@@ -982,12 +1037,24 @@
     // Focus Block & Auto-Dark domain controls
     if (els.toggleFocusBlock) {
       els.toggleFocusBlock.addEventListener("change", async () => {
+        if (
+          els.toggleFocusBlock.checked &&
+          state.focusBlockDomains.length &&
+          !(await AthenaSites.grant(state.focusBlockDomains))
+        ) {
+          els.toggleFocusBlock.checked = false;
+          showToast("Ative a permissão dos sites para usar o foco.");
+        }
         state.settings.focusBlockEnabled = els.toggleFocusBlock.checked;
         await Storage.save(state);
       });
       els.addFocusDomainBtn.addEventListener("click", async () => {
         const raw = els.focusDomainInput.value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
         if (!raw) return;
+        if (!AthenaSites.valid(raw)) return showToast("Domínio inválido.");
+        if (state.settings.focusBlockEnabled && !(await AthenaSites.grant([raw]))) {
+          return showToast("O navegador não autorizou o acesso ao domínio.");
+        }
         state.focusBlockDomains = state.focusBlockDomains || [];
         if (!state.focusBlockDomains.includes(raw)) {
           state.focusBlockDomains.push(raw);
@@ -1000,23 +1067,39 @@
 
     if (els.toggleStripSearchHistory) {
       els.toggleStripSearchHistory.addEventListener("change", async () => {
+        if (
+          els.toggleStripSearchHistory.checked &&
+          !(await webext?.permissions?.request?.({ permissions: ["history"] }).catch(() => false))
+        ) {
+          els.toggleStripSearchHistory.checked = false;
+          showToast("Permissão negada. Histórico preservado.");
+          return;
+        }
         state.settings.stripSearchHistory = els.toggleStripSearchHistory.checked;
         await Storage.save(state);
         showToast(
           state.settings.stripSearchHistory
-            ? "Pesquisas não serão mais salvas no histórico."
+            ? "Remoção automática de URLs de pesquisa ativada."
             : "Pesquisas voltarão a ser salvas no histórico."
         );
       });
     }
 
     if (els.purgeOldSearchesBtn) {
-      els.purgeOldSearchesBtn.addEventListener("click", () => {
+      els.purgeOldSearchesBtn.addEventListener("click", async () => {
+        if (!confirm("Apagar do histórico todas as visitas às URLs de pesquisa reconhecidas entre os 5.000 endereços recentes?")) {
+          return;
+        }
+        if (!(await webext?.permissions?.request?.({ permissions: ["history"] }).catch(() => false))) {
+          showToast("Permissão de histórico ausente.");
+          return;
+        }
         if (typeof chrome === "undefined" || !chrome.runtime?.sendMessage) {
-          showToast("Disponível apenas com a extensão ativa no Chrome.");
+          showToast("Disponível apenas com a extensão ativa no navegador.");
           return;
         }
         chrome.runtime.sendMessage({ type: "ATHENA_PURGE_SEARCH_HISTORY" }, (res) => {
+          if (res?.error) return showToast(res.error);
           const count = res?.count || 0;
           showToast(`${count} pesquisa(s) antiga(s) removida(s) do histórico!`);
         });
@@ -1089,7 +1172,7 @@
       const withProto = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(trimmed) ? trimmed : "https://" + trimmed;
       try {
         const parsed = new URL(withProto);
-        if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "file:") {
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
           return parsed.href;
         }
       } catch {
@@ -1102,7 +1185,7 @@
       const raw = els.wallpaperUrlInput.value.trim();
       const safe = raw ? sanitizeWallpaperUrl(raw) : "";
       if (raw && !safe) {
-        showToast("URL de imagem inválida.");
+        showToast("Use uma URL HTTP(S) ou selecione o arquivo local.");
         return;
       }
       state.settings.customWallpaper = safe;

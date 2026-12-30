@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Athena Estudo — Nova Guia",
-  "version": "0.9.0",
-  "version_name": "0.9.0-beta.1",
+  "version": "0.10.0",
+  "version_name": "0.10.0-beta.1",
   "description": "Ambiente de estudos estilo Monknow com tema escuro, léxicos escolásticos offline, grego politônico, lógica formal/modal, matemática, LaTeX e ferramentas dev.",
   "incognito": "split",
   "chrome_url_overrides": {
@@ -15,10 +15,16 @@
     "favicon",
     "contextMenus",
     "tabs",
-    "history",
     "clipboardWrite",
     "downloads",
     "nativeMessaging"
+  ],
+  "optional_permissions": [
+    "history"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
   ],
   "background": {
     "service_worker": "scripts/background.js"
